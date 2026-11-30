@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.21](https://github.com/yldfi/yldfi-rs/compare/ethcli-v0.30.20...ethcli-v0.30.21) (2026-11-30)
+
+
+### Features
+
+* **ethcli:** read pending Safe transactions from the Safe Queue Service ([#342](https://github.com/yldfi/yldfi-rs/issues/342)) ([b29ed6f](https://github.com/yldfi/yldfi-rs/commit/b29ed6ffcee4f05fb415be841adfbc8338062cde))
+
 ## [0.30.20](https://github.com/yldfi/yldfi-rs/compare/ethcli-v0.30.19...ethcli-v0.30.20) (2026-11-25)
 
 
