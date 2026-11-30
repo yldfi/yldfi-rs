@@ -262,19 +262,32 @@ pub async fn handle(
             format,
         } => {
             let safe = parse_address(safe)?;
-            let service = Service::new(chain)?;
+            let service = Service::queue()?;
             let state = read_state(chain, rpc_url.as_deref(), safe).await?;
             let (Some(owners), Some(current_nonce)) = (state.owners.clone(), state.nonce) else {
                 anyhow::bail!("could not read the Safe's owners or nonce on chain; cannot tell who has signed");
             };
-            let path = format!(
-                "/api/v2/safes/{}/multisig-transactions/?executed=false&nonce__gte={}&ordering=nonce&limit={}",
-                safe.to_checksum(None),
-                current_nonce,
-                limit
-            );
-            let page = service.get(&path).await?;
-            let results = page["results"].as_array().cloned().unwrap_or_default();
+            // The Queue Service lists only pending proposals at or above the
+            // Safe's nonce, in nonce order, at most 100 per page
+            let wanted = (*limit).max(1);
+            let mut results: Vec<Value> = Vec::new();
+            let mut total = Value::Null;
+            let mut offset = 0u32;
+            while (results.len() as u32) < wanted {
+                let page_limit = (wanted - results.len() as u32).min(QUEUE_PAGE_LIMIT);
+                let page = service
+                    .get(&queue_page_path(safe, chain.chain_id(), page_limit, offset))
+                    .await?;
+                total = page["count"].clone();
+                let batch = page["results"].as_array().cloned().unwrap_or_default();
+                let got = batch.len() as u32;
+                results.extend(batch.iter().map(normalize_queue_tx));
+                offset += got;
+                if got == 0 || page["next"].is_null() {
+                    break;
+                }
+            }
+            let page = json!({ "count": total });
             let fetcher = AbiFetcher::new(api_key)?;
             let decoded = decode_many(&fetcher, chain, &results).await;
 
@@ -339,10 +352,31 @@ pub async fn handle(
             let hash: B256 = safe_tx_hash
                 .parse()
                 .map_err(|_| anyhow::anyhow!("Invalid safeTxHash: {safe_tx_hash}"))?;
-            let service = Service::new(chain)?;
-            let tx = service
-                .get(&format!("/api/v2/multisig-transactions/{hash:#x}/"))
+            // Pending proposals live in the Queue Service; executed ones (and
+            // proposals from before the migration) in the per-chain
+            // Transaction Service
+            let queued = Service::queue()?
+                .get_optional(&format!("/api/v1/multisig-transactions/{hash:#x}"))
                 .await?;
+            let tx = match queued {
+                Some(tx) => {
+                    // The Queue Service is shared by all chains; the record says which
+                    let record_chain = text(&tx["chainId"]);
+                    if !record_chain.is_empty() && record_chain != chain.chain_id().to_string() {
+                        anyhow::bail!(
+                            "safeTxHash {hash:#x} belongs to a Safe on chain {record_chain}, not {} ({}); rerun with that chain",
+                            chain.name(),
+                            chain.chain_id()
+                        );
+                    }
+                    normalize_queue_tx(&tx)
+                }
+                None => {
+                    Service::new(chain)?
+                        .get(&format!("/api/v2/multisig-transactions/{hash:#x}/"))
+                        .await?
+                }
+            };
             let fetcher = AbiFetcher::new(api_key)?;
             let to = parse_address(&text(&tx["to"]))?;
             let data = hex_bytes(&tx["data"]);
@@ -683,13 +717,23 @@ pub fn service_chain_name(chain_id: u64) -> Option<&'static str> {
     })
 }
 
+/// Default base URL of the Safe Queue Service, which holds off-chain queue
+/// data (pending proposals and their signatures) for every chain
+pub const QUEUE_SERVICE_URL: &str = "https://api.safe.global/queue";
+
+/// The Queue Service returns at most this many items per page
+const QUEUE_PAGE_LIMIT: u32 = 100;
+
 struct Service {
+    /// Name used in error messages
+    label: &'static str,
     base: String,
     client: reqwest::Client,
     api_key: Option<String>,
 }
 
 impl Service {
+    /// The per-chain Safe Transaction Service: on-chain data (executed history)
     fn new(chain: Chain) -> anyhow::Result<Self> {
         let name = service_chain_name(chain.chain_id()).ok_or_else(|| {
             anyhow::anyhow!(
@@ -702,7 +746,22 @@ impl Service {
             .ok()
             .filter(|s| !s.is_empty())
             .unwrap_or_else(|| format!("https://api.safe.global/tx-service/{name}"));
+        Self::with_base("Safe Transaction Service", base)
+    }
+
+    /// The Safe Queue Service: pending proposals for all chains (the chain is
+    /// a query parameter, not part of the URL)
+    fn queue() -> anyhow::Result<Self> {
+        let base = std::env::var("SAFE_QUEUE_SERVICE_URL")
+            .ok()
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| QUEUE_SERVICE_URL.to_string());
+        Self::with_base("Safe Queue Service", base)
+    }
+
+    fn with_base(label: &'static str, base: String) -> anyhow::Result<Self> {
         Ok(Self {
+            label,
             base: base.trim_end_matches('/').to_string(),
             client: crate::utils::get_shared_http_client()
                 .map_err(|e| anyhow::anyhow!(e))?
@@ -712,6 +771,14 @@ impl Service {
     }
 
     async fn get(&self, path: &str) -> anyhow::Result<Value> {
+        match self.get_optional(path).await? {
+            Some(v) => Ok(v),
+            None => anyhow::bail!("{}: not found (wrong chain, or not indexed)", self.label),
+        }
+    }
+
+    /// Like [`Service::get`], but a 404 is `Ok(None)`
+    async fn get_optional(&self, path: &str) -> anyhow::Result<Option<Value>> {
         let mut request = self.client.get(format!("{}{}", self.base, path));
         if let Some(key) = &self.api_key {
             request = request.bearer_auth(key);
@@ -720,20 +787,64 @@ impl Service {
         let status = response.status();
         let body = response.text().await?;
         if status.as_u16() == 404 {
-            anyhow::bail!("Safe Transaction Service: not found (wrong chain, or not indexed)");
+            return Ok(None);
         }
         if status.as_u16() == 429 {
             anyhow::bail!(
-                "Safe Transaction Service rate limit reached; set SAFE_API_KEY (from developer.safe.global) for a higher limit"
+                "{} rate limit reached; set SAFE_API_KEY (from developer.safe.global) for a higher limit",
+                self.label
             );
         }
         if !status.is_success() {
             let snippet =
                 crate::abi::revert::safe_text(&body.chars().take(300).collect::<String>());
-            anyhow::bail!("Safe Transaction Service returned {status}: {snippet}");
+            anyhow::bail!("{} returned {status}: {snippet}", self.label);
         }
-        Ok(serde_json::from_str(&body)?)
+        Ok(Some(serde_json::from_str(&body)?))
     }
+}
+
+/// Map a Safe Queue Service record onto the Transaction Service field names
+/// the rest of this module reads. The Queue Service renamed `submissionDate`
+/// to `created` and `transactionHash` to `txHash`, replaced `isExecuted` with
+/// "`txHash` is not null" and `isSuccessful` with `failed` (opposite
+/// meaning), may return `null` for `to`/`gasToken`/`refundReceiver`, and
+/// drops `confirmationsRequired` (the threshold comes from the chain).
+/// Records already in Transaction Service shape pass through unchanged.
+pub fn normalize_queue_tx(tx: &Value) -> Value {
+    let mut out = tx.clone();
+    let Some(obj) = out.as_object_mut() else {
+        return out;
+    };
+    if obj.contains_key("isExecuted") {
+        return out;
+    }
+    if let Some(created) = tx.get("created") {
+        obj.insert("submissionDate".into(), created.clone());
+    }
+    let tx_hash = tx.get("txHash").cloned().unwrap_or(Value::Null);
+    let executed = !tx_hash.is_null();
+    obj.insert("transactionHash".into(), tx_hash);
+    obj.insert("isExecuted".into(), json!(executed));
+    let successful = match tx.get("failed").and_then(Value::as_bool) {
+        Some(failed) => json!(!failed),
+        None => Value::Null,
+    };
+    obj.insert("isSuccessful".into(), successful);
+    for key in ["to", "gasToken", "refundReceiver"] {
+        if obj.get(key).is_none_or(Value::is_null) {
+            obj.insert(key.into(), json!(format!("{:#x}", Address::ZERO)));
+        }
+    }
+    out
+}
+
+/// The Queue Service path for one page of a Safe's pending queue
+fn queue_page_path(safe: Address, chain_id: u64, limit: u32, offset: u32) -> String {
+    format!(
+        "/api/v1/multisig-transactions/queue?safes={}:{chain_id}&nonceOrder=asc&limit={limit}&offset={offset}",
+        safe.to_checksum(None)
+    )
 }
 
 // ---------------------------------------------------------------------------
@@ -1727,6 +1838,94 @@ mod tests {
         assert_eq!(service_chain_name(42161), Some("arb1"));
         assert_eq!(service_chain_name(137), Some("pol"));
         assert_eq!(service_chain_name(999_999), None);
+    }
+
+    #[test]
+    fn queue_page_path_uses_safe_and_chain() {
+        let safe: Address = "0x1111111111111111111111111111111111111111"
+            .parse()
+            .unwrap();
+        assert_eq!(
+            queue_page_path(safe, 10, 50, 100),
+            "/api/v1/multisig-transactions/queue?safes=0x1111111111111111111111111111111111111111:10&nonceOrder=asc&limit=50&offset=100"
+        );
+    }
+
+    /// A pending Queue Service record (lowercase addresses, decimal strings,
+    /// null `to`/`gasToken`/`refundReceiver`, `created`, no `isExecuted`)
+    fn queue_record() -> Value {
+        json!({
+            "safeTxHash": "0x00",
+            "chainId": "1",
+            "safe": "0x1111111111111111111111111111111111111111",
+            "nonce": "64",
+            "proposer": "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
+            "proposedVia": "OWNER",
+            "proposedBy": null,
+            "to": null,
+            "value": "0",
+            "data": null,
+            "operation": 0,
+            "safeTxGas": "0",
+            "baseGas": "0",
+            "gasPrice": "0",
+            "gasToken": null,
+            "refundReceiver": null,
+            "failed": null,
+            "txHash": null,
+            "executor": null,
+            "created": "2026-11-30T09:30:00Z",
+            "modified": "2026-11-30T09:30:00Z",
+            "confirmations": [{"owner": "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd"}],
+        })
+    }
+
+    #[test]
+    fn normalizes_pending_queue_record() {
+        let tx = normalize_queue_tx(&queue_record());
+        assert_eq!(tx["isExecuted"], json!(false));
+        assert_eq!(tx["isSuccessful"], Value::Null);
+        assert_eq!(tx["transactionHash"], Value::Null);
+        assert_eq!(tx["submissionDate"], json!("2026-11-30T09:30:00Z"));
+        let zero = format!("{:#x}", Address::ZERO);
+        assert_eq!(tx["to"], json!(zero));
+        assert_eq!(tx["gasToken"], json!(zero));
+        assert_eq!(tx["refundReceiver"], json!(zero));
+        assert!(refund_warning(&tx).is_none());
+        // Lowercase confirmation owners still match checksummed on-chain owners
+        let owner: Address = "0xABCDEFABCDEFABCDEFABCDEFABCDEFABCDEFABCD"
+            .parse()
+            .unwrap();
+        assert_eq!(signers(&tx, &[owner]).signed.len(), 1);
+    }
+
+    #[test]
+    fn normalizes_executed_queue_record() {
+        let mut rec = queue_record();
+        rec["txHash"] = json!("0xabc");
+        rec["failed"] = json!(true);
+        let tx = normalize_queue_tx(&rec);
+        assert_eq!(tx["isExecuted"], json!(true));
+        assert_eq!(tx["isSuccessful"], json!(false));
+        assert_eq!(tx["transactionHash"], json!("0xabc"));
+    }
+
+    #[test]
+    fn transaction_service_records_pass_through() {
+        let rec = json!({"isExecuted": true, "isSuccessful": true, "to": "0x2222222222222222222222222222222222222222"});
+        assert_eq!(normalize_queue_tx(&rec), rec);
+    }
+
+    #[test]
+    fn normalized_queue_record_passes_hash_check() {
+        // A null `to` must hash as the zero address, which is what the Safe signs
+        let mut rec = normalize_queue_tx(&queue_record());
+        let [hash, _] = compute_safe_tx_hashes(&rec, 1).unwrap();
+        rec["safeTxHash"] = json!(format!("{hash:#x}"));
+        let safe: Address = "0x1111111111111111111111111111111111111111"
+            .parse()
+            .unwrap();
+        assert!(integrity_warnings(&rec, 1, Some(safe), Some(hash)).is_empty());
     }
 
     #[test]
