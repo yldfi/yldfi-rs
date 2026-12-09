@@ -9,6 +9,7 @@ classifies the outcome:
         a response ethcli can no longer parse, or an auth error from an API
         that is supposed to be keyless
   WARN  probably not a code problem: rate limit, 5xx, timeout, geo-block,
+        a bot-protection/WAF block page (HTML 403) served to the runner,
         or an auth/plan error on a keyed API
   SKIP  the required API key is not configured
 
@@ -40,6 +41,10 @@ FAIL_PATTERNS = [
     (r"dns error|failed to lookup address|name or service not known|nodename nor servname|no such host",
      "DNS failure: host gone"),
 ]
+# A 403 whose body is an HTML page comes from a CDN/WAF (e.g. Cloudflare's
+# "Sorry, you have been blocked" page) refusing the runner's IP; an API that
+# starts requiring a key answers with its own JSON/text error instead.
+WAF_BLOCK_PATTERN = r"\b403\b.{0,40}(<!doctype html|<html)"
 AUTH_PATTERN = r"\b(401|403)\b|unauthori[sz]ed|forbidden|invalid api key|api key.*(invalid|expired)"
 WARN_PATTERNS = [
     (r"\b429\b|too many requests|rate.?limit", "rate limited"),
@@ -112,6 +117,8 @@ def classify(exit_code, out, err, keyless, resolve=host_resolves):
     detail = redact((error_lines or [l for l in text.splitlines() if l.strip()] or [f"exit {exit_code}"])[-1].strip())[:200]
     if re.search(MISSING_KEY, lower):
         return "SKIP", "API key not configured: " + detail
+    if re.search(WAF_BLOCK_PATTERN, lower, re.S):
+        return "WARN", f"blocked by bot protection/WAF from runner (HTML 403 page): {detail}"
     for pattern, reason in FAIL_PATTERNS:
         if re.search(pattern, lower):
             return "FAIL", f"{reason}: {detail}"
