@@ -54,6 +54,7 @@
     "gasCost": "1",
     "fullAppData": "1",
     "validFrom": 1,
+    "waitForCow": true,
     "settlementContract": "1",
     "quote": {
      "gasAmount": "1",
@@ -248,6 +249,15 @@
    "fullAppData": "1"
   }
  },
+ "getCanonicalBatchSchedule": {
+  "path": "/api/v1/canonical_batch_schedule",
+  "sample": {
+   "intervalSeconds": 1,
+   "nextBatch": 1,
+   "secondsUntilNextBatch": 1,
+   "nextBatchValidTo": 1
+  }
+ },
  "getCurrentBatchAuction": {
   "path": "/api/v1/auction",
   "sample": {
@@ -350,6 +360,7 @@
    "gasCost": "1",
    "fullAppData": "1",
    "validFrom": 1,
+   "waitForCow": true,
    "settlementContract": "1",
    "quote": {
     "gasAmount": "1",
@@ -443,6 +454,7 @@
     "gasCost": "1",
     "fullAppData": "1",
     "validFrom": 1,
+    "waitForCow": true,
     "settlementContract": "1",
     "quote": {
      "gasAmount": "1",
@@ -527,6 +539,7 @@
     "gasCost": "1",
     "fullAppData": "1",
     "validFrom": 1,
+    "waitForCow": true,
     "settlementContract": "1",
     "quote": {
      "gasAmount": "1",
@@ -807,6 +820,7 @@
     "gasCost": "1",
     "fullAppData": "1",
     "validFrom": 1,
+    "waitForCow": true,
     "settlementContract": "1",
     "quote": {
      "gasAmount": "1",
