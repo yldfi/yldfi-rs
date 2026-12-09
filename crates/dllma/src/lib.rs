@@ -59,7 +59,9 @@
 //! ### Free and Pro Endpoints
 //!
 //! - [`yields`] - Yield pools and charts (free), lending rates, perps (Pro)
-//! - [`bridges`] - Cross-chain bridge volumes and transactions
+//! - [`bridges`] - Cross-chain bridge volumes and transactions (deprecated:
+//!   DefiLlama retired these routes; use [`metrics`] with
+//!   [`metrics::Dimension::Bridges`])
 //! - [`ecosystem`] - Categories, forks, oracles, treasuries, hacks, raises
 //! - [`emissions`] - Token unlock schedules
 //! - [`etf`] - Bitcoin and Ethereum ETF data
@@ -230,6 +232,12 @@ impl Client {
     ///
     /// **Requires Pro API key**
     ///
+    /// DefiLlama retired the `/bridges/*` routes these methods call (they
+    /// left the Pro API spec in November 2026). Use [`Client::metrics`] with
+    /// [`metrics::Dimension::Bridges`] for bridge volumes and transfer counts.
+    /// The numeric bridge ids of the old routes do not map to the v2 protocol
+    /// slugs; list those with `client.metrics()` for the `bridges` dimension.
+    ///
     /// # Example
     ///
     /// ```no_run
@@ -240,6 +248,9 @@ impl Client {
     /// # }
     /// ```
     #[must_use]
+    #[deprecated(
+        note = "DefiLlama retired the /bridges/* routes; use `metrics()` with `Dimension::Bridges`"
+    )]
     pub fn bridges(&self) -> bridges::BridgesApi<'_> {
         bridges::BridgesApi::new(self)
     }

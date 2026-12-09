@@ -21,7 +21,8 @@
 - **Fees** - Protocol fees and revenue
 - **Volumes** - DEX and protocol volumes
 - **Stablecoins** - Stablecoin market data
-- **Bridges** - Cross-chain bridge data
+- **Bridges** - Cross-chain bridge data (deprecated: DefiLlama retired these
+  routes; use Metrics with the `bridges` dimension)
 - **DAT** - Developer analytics tools (Pro)
 - **Emissions** - Token emission schedules (Pro)
 - **Metrics** - v2 charts and summaries for fees, volumes and other metrics at

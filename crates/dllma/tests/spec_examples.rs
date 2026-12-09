@@ -11,9 +11,7 @@
 #![allow(unused_imports)]
 
 mod free {
-    use dllma::{
-        bridges, coins, dat, ecosystem, emissions, etf, fees, stablecoins, tvl, volumes, yields,
-    };
+    use dllma::{coins, dat, ecosystem, emissions, etf, fees, stablecoins, tvl, volumes, yields};
 
     yldfi_spec_test::spec_tests! {
         file: "spec_examples/defillama.json",
@@ -28,6 +26,7 @@ mod free {
             "GET /overview/fees/{chain}" => fees::FeesOverview,
             "GET /overview/open-interest" => volumes::OpenInterestOverview,
             "GET /overview/options" => volumes::VolumeOverview,
+            "GET /overview/options/{chain}" => volumes::VolumeOverview,
             "GET /percentage/{coins}" => coins::PercentageResponse,
             "GET /pools" => yields::YieldsResponse<Vec<yields::YieldPool>>,
             "GET /prices/current/{coins}" => coins::PricesResponse,
@@ -43,6 +42,7 @@ mod free {
             "GET /stablecoins" => stablecoins::StablecoinsResponse,
             "GET /summary/dexs/{protocol}" => volumes::ProtocolVolumeSummary,
             "GET /summary/fees/{protocol}" => fees::ProtocolFeesSummary,
+            "GET /summary/options/{protocol}" => volumes::ProtocolVolumeSummary,
             "GET /tvl/{protocol}" => f64,
             "GET /v2/chains" => tvl::ChainsResponse,
             "GET /v2/historicalChainTvl" => tvl::ChainHistoricalTvl,
@@ -67,8 +67,8 @@ mod free {
 
 mod pro {
     use dllma::{
-        bridges, coins, dat, ecosystem, emissions, equities, etf, fees, metrics, pre_ipo, rwa,
-        stablecoins, tvl, volumes, yields,
+        coins, dat, ecosystem, emissions, equities, etf, fees, metrics, pre_ipo, rwa, stablecoins,
+        tvl, volumes, yields,
     };
 
     yldfi_spec_test::spec_tests! {
@@ -90,11 +90,6 @@ mod pro {
             "GET /api/summary/derivatives/{protocol}" => volumes::ProtocolVolumeSummary,
             "GET /api/tokenProtocols/{symbol}" => Vec<ecosystem::TokenProtocol>,
             "GET /api/treasuries" => Vec<ecosystem::Treasury>,
-            "GET /bridges/bridge/{id}" => bridges::BridgeDetail,
-            "GET /bridges/bridgedaystats/{timestamp}/{chain}" => bridges::DailyBridgeStats,
-            "GET /bridges/bridges" => bridges::BridgesResponse,
-            "GET /bridges/bridgevolume/{chain}" => bridges::ChainBridgeVolume,
-            "GET /bridges/transactions/{id}" => bridges::BridgeTransactionsResponse,
             "GET /dat/institutions" => dat::DatInstitutionsResponse,
             "GET /dat/institutions/{symbol}" => dat::InstitutionDetail,
             "GET /etfs/flows" => Vec<etf::EtfFlow>,
@@ -218,16 +213,6 @@ mod pro {
         not_implemented: [
         ],
         skip: [
-            (
-                "GET /bridges/transactions/{id}",
-                "example",
-                "the spec's example is the bridge summary returned without query parameters; this crate always sends some and reads the transactions list",
-            ),
-            (
-                "GET /bridges/transactions/{id}",
-                "sample",
-                "the first oneOf branch is that bridge summary; sample2 checks the transactions list",
-            ),
             (
                 "GET /api/protocols",
                 "sample",
