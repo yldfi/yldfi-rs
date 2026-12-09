@@ -6,7 +6,6 @@
   "DELETE /v1/dashboards/{dashboard_id}/schedule": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:dashboard_id*"
    ],
    "request": [],
@@ -17,9 +16,7 @@
   "DELETE /v1/folders/{folder_id}": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:folder_id*",
-    "query:api_key",
     "query:recursive"
    ],
    "request": [],
@@ -34,9 +31,7 @@
   "DELETE /v1/materialized-views/{name}": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "path:name*",
-    "query:api_key"
+    "path:name*"
    ],
    "request": [],
    "response": [
@@ -46,7 +41,6 @@
   "DELETE /v1/queries/{query_id}/schedule": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:query_id*"
    ],
    "request": [],
@@ -57,10 +51,8 @@
   "DELETE /v1/uploads/{namespace}/{table_name}": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:namespace*",
-    "path:table_name*",
-    "query:api_key"
+    "path:table_name*"
    ],
    "request": [],
    "response": [
@@ -70,7 +62,6 @@
   "DELETE /v1/visualizations/{visualization_id}": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:visualization_id*"
    ],
    "request": [],
@@ -81,9 +72,7 @@
   "GET /v1/contracts/submissions": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "query:address",
-    "query:api_key",
     "query:blockchain_name",
     "query:contract_name",
     "query:cursor",
@@ -112,7 +101,6 @@
   "GET /v1/dashboards/by-slug/{owner_handle}/{slug}": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:owner_handle*",
     "path:slug*"
    ],
@@ -155,7 +143,6 @@
   "GET /v1/dashboards/{dashboard_id}": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:dashboard_id*"
    ],
    "request": [],
@@ -197,8 +184,6 @@
   "GET /v1/datasets": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key",
     "query:limit",
     "query:offset",
     "query:owner_handle",
@@ -229,9 +214,7 @@
   "GET /v1/datasets/{slug}": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "path:slug*",
-    "query:api_key"
+    "path:slug*"
    ],
    "request": [],
    "response": [
@@ -256,11 +239,9 @@
   "GET /v1/endpoints/{handle}/{endpoint_slug}/results": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:endpoint_slug*",
     "path:handle*",
     "query:allow_partial_results",
-    "query:api_key",
     "query:columns",
     "query:filters",
     "query:ignore_max_credits_per_request",
@@ -307,10 +288,8 @@
   "GET /v1/execution/{execution_id}/results": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:execution_id*",
     "query:allow_partial_results",
-    "query:api_key",
     "query:columns",
     "query:filters",
     "query:ignore_max_credits_per_request",
@@ -356,10 +335,8 @@
   "GET /v1/execution/{execution_id}/results/csv": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:execution_id*",
     "query:allow_partial_results",
-    "query:api_key",
     "query:columns",
     "query:filters",
     "query:ignore_max_credits_per_request",
@@ -374,9 +351,7 @@
   "GET /v1/execution/{execution_id}/status": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "path:execution_id*",
-    "query:api_key"
+    "path:execution_id*"
    ],
    "request": [],
    "response": [
@@ -414,8 +389,6 @@
   "GET /v1/folders": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key",
     "query:limit",
     "query:name_contains",
     "query:offset",
@@ -434,9 +407,7 @@
   "GET /v1/folders/{folder_id}": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:folder_id*",
-    "query:api_key",
     "query:limit",
     "query:offset"
    ],
@@ -471,8 +442,6 @@
   "GET /v1/materialized-views": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key",
     "query:limit",
     "query:offset"
    ],
@@ -490,9 +459,7 @@
   "GET /v1/materialized-views/{name}": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "path:name*",
-    "query:api_key"
+    "path:name*"
    ],
    "request": [],
    "response": [
@@ -514,9 +481,7 @@
   "GET /v1/pipelines/executions/{pipeline_execution_id}/status": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "path:pipeline_execution_id*",
-    "query:api_key"
+    "path:pipeline_execution_id*"
    ],
    "request": [],
    "response": [
@@ -539,8 +504,6 @@
   "GET /v1/queries": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key",
     "query:limit",
     "query:offset"
    ],
@@ -560,7 +523,6 @@
   "GET /v1/queries/{query_id}/visualizations": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:query_id*",
     "query:limit",
     "query:offset"
@@ -579,9 +541,7 @@
   "GET /v1/query/{queryId}": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "path:queryId*",
-    "query:api_key"
+    "path:queryId*"
    ],
    "request": [],
    "response": [
@@ -617,9 +577,7 @@
   "GET /v1/query/{query_id}/pipeline": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:query_id*",
-    "query:api_key",
     "query:performance",
     "query:query_parameters"
    ],
@@ -641,10 +599,8 @@
   "GET /v1/query/{query_id}/results": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:query_id*",
     "query:allow_partial_results",
-    "query:api_key",
     "query:columns",
     "query:filters",
     "query:ignore_max_credits_per_request",
@@ -691,10 +647,8 @@
   "GET /v1/query/{query_id}/results/csv": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:query_id*",
     "query:allow_partial_results",
-    "query:api_key",
     "query:columns",
     "query:filters",
     "query:ignore_max_credits_per_request",
@@ -710,7 +664,6 @@
   "GET /v1/schedules": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "query:limit",
     "query:offset"
    ],
@@ -730,8 +683,6 @@
   "GET /v1/uploads": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key",
     "query:limit",
     "query:offset"
    ],
@@ -758,7 +709,6 @@
   "GET /v1/visualizations/{visualization_id}": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:visualization_id*"
    ],
    "request": [],
@@ -776,7 +726,6 @@
   "PATCH /v1/dashboards/{dashboard_id}": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:dashboard_id*"
    ],
    "request": [
@@ -847,9 +796,7 @@
   "PATCH /v1/folders/{folder_id}": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "path:folder_id*",
-    "query:api_key"
+    "path:folder_id*"
    ],
    "request": [
     "color",
@@ -872,9 +819,7 @@
   "PATCH /v1/query/{queryId}": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "path:queryId*",
-    "query:api_key"
+    "path:queryId*"
    ],
    "request": [],
    "response": [
@@ -883,10 +828,7 @@
   },
   "POST /v1/content/move": {
    "deprecated": false,
-   "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key"
-   ],
+   "params": [],
    "request": [
     "dashboard_ids",
     "query_ids",
@@ -909,10 +851,7 @@
   },
   "POST /v1/contracts/decode": {
    "deprecated": false,
-   "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key"
-   ],
+   "params": [],
    "request": [
     "submissions*",
     "submissions[].abi*",
@@ -941,9 +880,7 @@
   },
   "POST /v1/dashboards": {
    "deprecated": false,
-   "params": [
-    "header:X-Dune-Api-Key*"
-   ],
+   "params": [],
    "request": [
     "columns_per_row",
     "is_private",
@@ -995,7 +932,6 @@
   "POST /v1/dashboards/{dashboard_id}/archive": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:dashboard_id*"
    ],
    "request": [],
@@ -1006,10 +942,7 @@
   },
   "POST /v1/datasets/search": {
    "deprecated": false,
-   "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key"
-   ],
+   "params": [],
    "request": [
     "blockchains",
     "categories",
@@ -1051,10 +984,7 @@
   },
   "POST /v1/datasets/search-by-contract": {
    "deprecated": false,
-   "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key"
-   ],
+   "params": [],
    "request": [
     "blockchains",
     "contract_address*",
@@ -1091,9 +1021,7 @@
   "POST /v1/execution/{execution_id}/cancel": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "path:execution_id*",
-    "query:api_key"
+    "path:execution_id*"
    ],
    "request": [],
    "response": [
@@ -1102,10 +1030,7 @@
   },
   "POST /v1/folders": {
    "deprecated": false,
-   "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key"
-   ],
+   "params": [],
    "request": [
     "color",
     "description",
@@ -1128,9 +1053,7 @@
   "POST /v1/folders/{folder_id}/move": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "path:folder_id*",
-    "query:api_key"
+    "path:folder_id*"
    ],
    "request": [
     "parent_folder_id*"
@@ -1149,10 +1072,7 @@
   },
   "POST /v1/materialized-views": {
    "deprecated": false,
-   "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key"
-   ],
+   "params": [],
    "request": [
     "cron_expression",
     "expires_at",
@@ -1169,9 +1089,7 @@
   "POST /v1/materialized-views/{name}/refresh": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "path:name*",
-    "query:api_key"
+    "path:name*"
    ],
    "request": [
     "performance"
@@ -1183,10 +1101,7 @@
   },
   "POST /v1/pipelines/execute": {
    "deprecated": false,
-   "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key"
-   ],
+   "params": [],
    "request": [
     "pipeline",
     "pipeline.nodes",
@@ -1207,7 +1122,6 @@
   "POST /v1/queries/{query_id}/visualizations": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:query_id*"
    ],
    "request": [
@@ -1222,10 +1136,7 @@
   },
   "POST /v1/query": {
    "deprecated": false,
-   "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key"
-   ],
+   "params": [],
    "request": [
     "description",
     "is_private",
@@ -1253,9 +1164,7 @@
   "POST /v1/query/{queryId}/archive": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "path:queryId*",
-    "query:api_key"
+    "path:queryId*"
    ],
    "request": [],
    "response": [
@@ -1265,9 +1174,7 @@
   "POST /v1/query/{queryId}/private": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "path:queryId*",
-    "query:api_key"
+    "path:queryId*"
    ],
    "request": [],
    "response": [
@@ -1277,9 +1184,7 @@
   "POST /v1/query/{queryId}/unarchive": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "path:queryId*",
-    "query:api_key"
+    "path:queryId*"
    ],
    "request": [],
    "response": [
@@ -1289,9 +1194,7 @@
   "POST /v1/query/{queryId}/unprivate": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "path:queryId*",
-    "query:api_key"
+    "path:queryId*"
    ],
    "request": [],
    "response": [
@@ -1301,9 +1204,7 @@
   "POST /v1/query/{query_id}/execute": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:query_id*",
-    "query:api_key",
     "query:performance",
     "query:query_parameters"
    ],
@@ -1316,9 +1217,7 @@
   "POST /v1/query/{query_id}/pipeline/execute": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
-    "path:query_id*",
-    "query:api_key"
+    "path:query_id*"
    ],
    "request": [
     "performance*",
@@ -1330,10 +1229,7 @@
   },
   "POST /v1/sql/execute": {
    "deprecated": false,
-   "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key"
-   ],
+   "params": [],
    "request": [
     "performance",
     "sql*"
@@ -1345,10 +1241,7 @@
   },
   "POST /v1/uploads": {
    "deprecated": false,
-   "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key"
-   ],
+   "params": [],
    "request": [
     "description",
     "is_private",
@@ -1370,10 +1263,7 @@
   },
   "POST /v1/uploads/csv": {
    "deprecated": false,
-   "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key"
-   ],
+   "params": [],
    "request": [
     "data",
     "description",
@@ -1389,10 +1279,8 @@
   "POST /v1/uploads/{namespace}/{table_name}/clear": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:namespace*",
-    "path:table_name*",
-    "query:api_key"
+    "path:table_name*"
    ],
    "request": [],
    "response": [
@@ -1403,10 +1291,8 @@
    "deprecated": false,
    "params": [
     "header:Content-Type*",
-    "header:X-Dune-Api-Key*",
     "path:namespace*",
-    "path:table_name*",
-    "query:api_key"
+    "path:table_name*"
    ],
    "request": [],
    "response": [
@@ -1417,10 +1303,7 @@
   },
   "POST /v1/usage": {
    "deprecated": false,
-   "params": [
-    "header:X-Dune-Api-Key*",
-    "query:api_key"
-   ],
+   "params": [],
    "request": [
     "end_date",
     "start_date"
@@ -1440,7 +1323,6 @@
   "PUT /v1/dashboards/{dashboard_id}/schedule": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:dashboard_id*"
    ],
    "request": [
@@ -1462,7 +1344,6 @@
   "PUT /v1/queries/{query_id}/schedule": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:query_id*"
    ],
    "request": [
@@ -1484,7 +1365,6 @@
   "PUT /v1/visualizations/{visualization_id}": {
    "deprecated": false,
    "params": [
-    "header:X-Dune-Api-Key*",
     "path:visualization_id*"
    ],
    "request": [

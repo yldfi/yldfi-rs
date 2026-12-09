@@ -141,6 +141,10 @@ def sample(doc, schema, pick, example=None, depth=0):
         if is_scalar(doc, items) and isinstance(example, list) and example:
             # fixed-length tuples such as [timestamp, price]: keep the length
             return [item] * len(example)
+        if is_scalar(doc, items) and isinstance(schema.get("minItems"), int) and schema["minItems"] > 1:
+            # without an example, minItems still gives a tuple's length
+            # ([timestamp, volume] declared with minItems/maxItems 2)
+            return [item] * schema["minItems"]
         return [item]
     # "number" is often used for integers (e.g. timestamps), so use one that
     # fits both

@@ -107,6 +107,53 @@ class SurfaceTest(unittest.TestCase):
         self.assertEqual(ops["object Vault"]["response"], ["address: String!"])
         self.assertNotIn("object __Schema", ops)
 
+    def test_graphql_sdl(self):
+        sdl = '''
+          scalar BigInt
+          directive @cacheControl(maxAge: Int, scope: CacheControlScope) on FIELD_DEFINITION | OBJECT
+          enum CacheControlScope { PUBLIC PRIVATE @deprecated(reason: "x") }
+          """A vault"""
+          type Vault implements Thing & Other @cacheControl(maxAge: 60) {
+            "its address"
+            address: String!
+            apr(days: [Int!] = [7, 30], opts: Opts = {a: 1}): Float @deprecated
+          }
+          input Opts { a: Int = 1, b: [String]! }
+          union Any = | Vault | Strategy
+          type Query {
+            vaults(chainId: Int, limit: Int = 100): [Vault] @cacheControl(maxAge: 300)
+          }
+          extend type Query { vault(address: String!): Vault }
+        '''
+        ops = run.graphql_surface(run.sdl_schema(sdl))["operations"]
+        self.assertEqual(ops["query vaults"]["params"], ["chainId: Int", "limit: Int"])
+        self.assertEqual(ops["query vaults"]["response"], ["[Vault]"])
+        self.assertEqual(ops["query vault"]["params"], ["address: String!"])
+        self.assertEqual(ops["object Vault"]["response"], ["address: String!", "apr: Float"])
+        self.assertEqual(ops["input_object Opts"]["response"], ["a: Int", "b: [String]!"])
+        self.assertEqual(ops["enum CacheControlScope"]["response"], ["PRIVATE", "PUBLIC"])
+        self.assertEqual(ops["union Any"]["response"], [])
+        self.assertNotIn("scalar BigInt", ops)
+
+    def test_graphql_sdl_rejects_garbage(self):
+        with self.assertRaises(run.FetchError):
+            run.sdl_schema("type Vault { address String }")
+
+    def test_sdl_sources_follow_local_imports(self):
+        files = {
+            "https://x/typeDefs/index.ts": "import gql from 'graphql-tag'\nimport vault from './vault'\n"
+                                           "const q = gql`type Query { vault: Vault }`\n",
+            "https://x/typeDefs/vault.ts": "export default gql`\n  type Vault { address: String }\n`\n",
+        }
+        original = run.http_get
+        run.http_get = lambda url, data=None: files[url]
+        try:
+            sdl = run.sdl_sources("https://x/typeDefs/index.ts")
+        finally:
+            run.http_get = original
+        ops = run.graphql_surface(run.sdl_schema(sdl))["operations"]
+        self.assertEqual(sorted(ops), ["object Vault", "query vault"])
+
 
 def surface(**ops):
     base = {"deprecated": False, "params": [], "request": [], "response": []}

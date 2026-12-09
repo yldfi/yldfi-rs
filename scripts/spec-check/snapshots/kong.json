@@ -1,6 +1,6 @@
 {
  "provider": "kong",
- "url": "https://kong.yearn.fi/api/gql",
+ "url": "https://raw.githubusercontent.com/yearn/kong/main/packages/web/app/api/gql/typeDefs/index.ts",
  "version": "",
  "operations": {
   "enum CacheControlScope": {

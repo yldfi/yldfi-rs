@@ -58,6 +58,9 @@ fragment T on __Type { kind name ofType { kind name ofType { kind name ofType { 
 """
 
 
+KINDS = ("openapi", "mintlify", "readme", "graphql", "graphql-sdl")
+
+
 def parse_specs(path):
     specs = []
     for n, raw in enumerate(Path(path).read_text().splitlines(), 1):
@@ -65,8 +68,8 @@ def parse_specs(path):
         if not line or line.startswith("#"):
             continue
         parts = [p.strip() for p in line.split("|")]
-        if len(parts) != 4 or parts[2] not in ("openapi", "mintlify", "readme", "graphql"):
-            sys.exit(f"{path}:{n}: expected 'provider | crate | openapi|mintlify|readme|graphql | url'")
+        if len(parts) != 4 or parts[2] not in KINDS:
+            sys.exit(f"{path}:{n}: expected 'provider | crate | {'|'.join(KINDS)} | url'")
         provider, crate, kind, url = parts
         specs.append({"line": n, "provider": provider, "crate": crate, "kind": kind, "url": url})
     return specs
@@ -147,6 +150,8 @@ def fetch(spec, url):
         if not isinstance(doc.get("data"), dict) or "__schema" not in doc["data"]:
             raise FetchError("FAIL", "introspection returned no schema: " + json.dumps(doc.get("errors"))[:150])
         return graphql_surface(doc["data"]["__schema"])
+    if spec["kind"] == "graphql-sdl":
+        return graphql_surface(sdl_schema(sdl_sources(url)))
     if spec["kind"] in ("mintlify", "readme"):
         return docs_index_surface(url, spec["kind"])
     return openapi_surface(fetch_openapi(url))
@@ -332,6 +337,209 @@ def graphql_surface(schema):
         members += [v["name"] for v in t.get("enumValues") or []]
         ops[f"{t['kind'].lower()} {name}"] = {"deprecated": False, "params": [], "request": [], "response": sorted(members)}
     return {"version": "", "operations": dict(sorted(ops.items()))}
+
+
+# --- GraphQL SDL (for servers that disable introspection)
+
+GQL_TEMPLATE_RE = re.compile(r"gql\s*`([^`]*)`")
+TS_IMPORT_RE = re.compile(r"""^import\s+[^'"\n]*\bfrom\s+['"](\./[^'"]+)['"]""", re.M)
+
+
+def sdl_sources(url):
+    """The SDL in the gql`...` templates of a TypeScript module and of the
+    sibling modules it imports with ./ paths (e.g. an Apollo typeDefs index)."""
+    base = url.rsplit("/", 1)[0]
+    index = http_get(url)
+    texts = [index]
+    for rel in dict.fromkeys(TS_IMPORT_RE.findall(index)):
+        name = rel[2:]
+        texts.append(http_get(f"{base}/{name}" if name.endswith((".ts", ".js")) else f"{base}/{name}.ts"))
+    blocks = [b for t in texts for b in GQL_TEMPLATE_RE.findall(t)]
+    if not blocks:
+        raise FetchError("FAIL", "no gql`...` schema found: the typeDefs module moved or changed format")
+    if any("${" in b for b in blocks):
+        raise FetchError("FAIL", "a gql`...` template interpolates ${...}; the SDL can't be read statically")
+    return "\n".join(blocks)
+
+
+SDL_TOKEN_RE = re.compile(r"""
+    (?P<skip>[\s,]+|\#[^\n]*)
+  | (?P<block>\"\"\"(?:\\\"\"\"|[^"]|"(?!""))*\"\"\")
+  | (?P<string>"(?:\\.|[^"\\\n])*")
+  | (?P<punct>\.\.\.|[!$&()\:=@\[\]{|}])
+  | (?P<number>-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)
+  | (?P<name>[_A-Za-z][_0-9A-Za-z]*)
+""", re.X)
+
+SDL_KINDS = {"type": "OBJECT", "interface": "INTERFACE", "input": "INPUT_OBJECT", "enum": "ENUM",
+             "union": "UNION", "scalar": "SCALAR"}
+
+
+def sdl_tokens(text):
+    pos, out = 0, []
+    while pos < len(text):
+        m = SDL_TOKEN_RE.match(text, pos)
+        if not m:
+            raise FetchError("FAIL", f"SDL no longer parses near {text[pos:pos + 30]!r}")
+        pos = m.end()
+        if m.lastgroup not in ("skip", "block", "string"):
+            out.append(m.group())
+        elif m.lastgroup in ("block", "string"):
+            out.append(("str", m.group()))
+    return out
+
+
+def sdl_schema(text):
+    """Parses GraphQL SDL into the shape introspection's __schema returns,
+    as far as graphql_surface reads it."""
+    toks, i = sdl_tokens(text), 0
+
+    def peek(k=0):
+        return toks[i + k] if i + k < len(toks) else None
+
+    def take(expected=None):
+        nonlocal i
+        tok = peek()
+        if tok is None or (expected is not None and tok != expected):
+            raise FetchError("FAIL", f"SDL no longer parses: expected {expected!r}, got {tok!r}")
+        i += 1
+        return tok
+
+    def skip_description():
+        while isinstance(peek(), tuple):
+            take()
+
+    def value():
+        tok = take()
+        if tok in ("[", "{"):
+            close = "]" if tok == "[" else "}"
+            while peek() != close:
+                if tok == "{":
+                    take(), take(":")
+                value()
+            take(close)
+        elif tok == "$":
+            take()
+
+    def directives():
+        names = []
+        while peek() == "@":
+            take()
+            names.append(take())
+            if peek() == "(":
+                take()
+                while peek() != ")":
+                    take(), take(":"), value()
+                take(")")
+        return names
+
+    def type_ref():
+        if peek() == "[":
+            take()
+            t = {"kind": "LIST", "name": None, "ofType": type_ref()}
+            take("]")
+        else:
+            t = {"kind": "NAMED", "name": take(), "ofType": None}
+        if peek() == "!":
+            take()
+            t = {"kind": "NON_NULL", "name": None, "ofType": t}
+        return t
+
+    def input_values(close):
+        out = []
+        while peek() != close:
+            skip_description()
+            name = take()
+            take(":")
+            t = type_ref()
+            if peek() == "=":
+                take(), value()
+            directives()
+            out.append({"name": name, "type": t})
+        take(close)
+        return out
+
+    types, roots = {}, {"query": "Query", "mutation": "Mutation"}
+    while peek() is not None:
+        skip_description()
+        word = take()
+        if word == "extend":
+            word = take()
+        if word == "directive":
+            take("@"), take()
+            if peek() == "(":
+                take(), input_values(")")
+            if peek() == "repeatable":
+                take()
+            take("on")
+            if peek() == "|":
+                take()
+            take()
+            while peek() == "|":
+                take(), take()
+            continue
+        if word == "schema":
+            directives()
+            take("{")
+            while peek() != "}":
+                op = take()
+                take(":")
+                roots[op] = take()
+            take("}")
+            continue
+        if word not in SDL_KINDS:
+            raise FetchError("FAIL", f"SDL no longer parses: unexpected {word!r}")
+        name = take()
+        t = types.setdefault(name, {"kind": SDL_KINDS[word], "name": name, "fields": None,
+                                    "inputFields": None, "enumValues": None})
+        if peek() == "implements":
+            take()
+            if peek() == "&":
+                take()
+            take()
+            while peek() == "&":
+                take(), take()
+        directives()
+        if word == "union":
+            if peek() == "=":
+                take()
+                if peek() == "|":
+                    take()
+                take()
+                while peek() == "|":
+                    take(), take()
+            continue
+        if peek() != "{":
+            continue
+        take("{")
+        if word == "enum":
+            values = t["enumValues"] = t["enumValues"] or []
+            while peek() != "}":
+                skip_description()
+                v = take()
+                values.append({"name": v, "isDeprecated": "deprecated" in directives()})
+            take("}")
+        elif word == "input":
+            t["inputFields"] = (t["inputFields"] or []) + input_values("}")
+        else:
+            fields = t["fields"] = t["fields"] or []
+            while peek() != "}":
+                skip_description()
+                fname = take()
+                args = []
+                if peek() == "(":
+                    take()
+                    args = input_values(")")
+                take(":")
+                ftype = type_ref()
+                fields.append({"name": fname, "args": args, "type": ftype,
+                               "isDeprecated": "deprecated" in directives()})
+            take("}")
+    return {
+        "queryType": {"name": roots["query"]} if roots["query"] in types else None,
+        "mutationType": {"name": roots["mutation"]} if roots["mutation"] in types else None,
+        "types": list(types.values()),
+    }
 
 
 # --- Which operations the crates call

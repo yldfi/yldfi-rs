@@ -7,6 +7,9 @@
 #   - readme: ReadMe docs that embed a spec in each /reference/<page>.md;
 #     the URL is the docs base, pages are listed from its llms.txt
 #   - graphql: a GraphQL endpoint, queried with an introspection POST
+#   - graphql-sdl: a TypeScript module holding the schema as gql`...` SDL
+#     templates (e.g. an Apollo typeDefs index), plus the ./ modules it
+#     imports; for servers that disable introspection
 #   - ${VAR} in a URL is read from the environment; the spec is skipped when
 #     it is unset and the value is redacted from output.
 #   - Prefer the provider's own endpoint or its repo's main branch over a
@@ -43,4 +46,4 @@ alchemy-beacon   | alcmy  | openapi | https://raw.githubusercontent.com/alchemyp
 oneinch-swap     | oinch  | openapi | https://api.business.1inch.com/swagger-docs/swap/swagger/ethereum-json
 goplus           | gplus  | readme  | https://docs.gopluslabs.io
 pyth-hermes      | pythc  | openapi | https://raw.githubusercontent.com/pyth-network/pyth-crosschain/main/apps/hermes/client/js/schema.json
-kong             | ykong  | graphql | https://kong.yearn.fi/api/gql
+kong             | ykong  | graphql-sdl | https://raw.githubusercontent.com/yearn/kong/main/packages/web/app/api/gql/typeDefs/index.ts

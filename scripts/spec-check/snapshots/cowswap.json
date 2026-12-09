@@ -93,7 +93,8 @@
     "[].status*",
     "[].uid*",
     "[].validFrom",
-    "[].validTo*"
+    "[].validTo*",
+    "[].waitForCow"
    ]
   },
   "GET /api/v1/app_data/{app_data_hash}": {
@@ -137,12 +138,15 @@
     "orders[].protocolFees[].priceImprovement*",
     "orders[].protocolFees[].priceImprovement.factor*",
     "orders[].protocolFees[].priceImprovement.maxVolumeFactor*",
+    "orders[].protocolFees[].priceImprovement.origin",
     "orders[].protocolFees[].priceImprovement.quote*",
     "orders[].protocolFees[].surplus*",
     "orders[].protocolFees[].surplus.factor*",
     "orders[].protocolFees[].surplus.maxVolumeFactor*",
+    "orders[].protocolFees[].surplus.origin",
     "orders[].protocolFees[].volume*",
     "orders[].protocolFees[].volume.factor*",
+    "orders[].protocolFees[].volume.origin",
     "orders[].quote",
     "orders[].quote.buyAmount",
     "orders[].quote.fee",
@@ -156,6 +160,17 @@
     "orders[].validTo*",
     "prices",
     "surplusCapturingJitOrderOwners"
+   ]
+  },
+  "GET /api/v1/canonical_batch_schedule": {
+   "deprecated": false,
+   "params": [],
+   "request": [],
+   "response": [
+    "intervalSeconds*",
+    "nextBatch*",
+    "nextBatchValidTo*",
+    "secondsUntilNextBatch*"
    ]
   },
   "GET /api/v1/orders/{UID}": {
@@ -225,7 +240,8 @@
     "status*",
     "uid*",
     "validFrom",
-    "validTo*"
+    "validTo*",
+    "waitForCow"
    ]
   },
   "GET /api/v1/orders/{UID}/status": {
@@ -320,7 +336,8 @@
     "[].status*",
     "[].uid*",
     "[].validFrom",
-    "[].validTo*"
+    "[].validTo*",
+    "[].waitForCow"
    ]
   },
   "GET /api/v1/users/{address}/total_surplus": {
@@ -577,6 +594,7 @@
     "order.uid*",
     "order.validFrom",
     "order.validTo*",
+    "order.waitForCow",
     "orderUid*",
     "trades*",
     "trades[].auctionId",
@@ -711,7 +729,8 @@
     "order.status*",
     "order.uid*",
     "order.validFrom",
-    "order.validTo*"
+    "order.validTo*",
+    "order.waitForCow"
    ]
   },
   "POST /api/v1/quote": {
