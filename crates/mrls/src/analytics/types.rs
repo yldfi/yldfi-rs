@@ -65,14 +65,16 @@ pub type BatchAnalyticsResult = crate::discovery::TokenAnalytics;
 
 /// Batch token analytics response
 ///
-/// The spec wraps the items in `categories`; a bare array is accepted too.
+/// The spec wraps the items in `tokens` (earlier: `categories`); a bare
+/// array is accepted too.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum BatchAnalyticsResponse {
-    /// `{"categories": [...]}` (spec shape)
+    /// `{"tokens": [...]}` (spec shape since December 2026) or
+    /// `{"categories": [...]}` (earlier spec shape)
     Wrapped {
         /// Analytics, one entry per token
-        #[serde(default)]
+        #[serde(alias = "tokens")]
         categories: Vec<BatchAnalyticsResult>,
     },
     /// Bare array
@@ -133,6 +135,17 @@ mod tests {
 
         let bare: BatchAnalyticsResponse = serde_json::from_str(&format!("[{item}]")).unwrap();
         assert_eq!(bare.into_results()[0].chain_id.as_deref(), Some("0x1"));
+    }
+
+    #[test]
+    fn test_batch_response_reads_the_tokens_wrapper() {
+        // The spec's shape since December 2026; reading it as an empty
+        // `categories` list would silently drop every result.
+        let item = r#"{"chainId": "0x1", "tokenAddress": "0xabc", "usdPrice": "2"}"#;
+        let response: BatchAnalyticsResponse =
+            serde_json::from_str(&format!(r#"{{"tokens": [{item}]}}"#)).unwrap();
+        assert_eq!(response.into_results().len(), 1);
+        assert!(serde_json::from_str::<BatchAnalyticsResponse>(r#"{"message": "x"}"#).is_err());
     }
 
     #[test]

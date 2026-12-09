@@ -435,6 +435,30 @@ pub struct TokenCategory {
     pub description: Option<String>,
 }
 
+/// Response of `/tokens/categories`: `{"categories": [...]}` (spec shape
+/// since December 2026) or a bare array
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum TokenCategoriesResponse {
+    /// `{"categories": [...]}`
+    Wrapped {
+        /// The categories
+        categories: Vec<TokenCategory>,
+    },
+    /// Bare array
+    List(Vec<TokenCategory>),
+}
+
+impl TokenCategoriesResponse {
+    /// The categories
+    #[must_use]
+    pub fn into_categories(self) -> Vec<TokenCategory> {
+        match self {
+            Self::Wrapped { categories } | Self::List(categories) => categories,
+        }
+    }
+}
+
 /// Paginated token response
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TokenResponse<T> {
@@ -443,8 +467,12 @@ pub struct TokenResponse<T> {
     /// Page
     #[serde(default, deserialize_with = "crate::de::string_or_integer")]
     pub page: Option<i32>,
-    /// Page size
-    #[serde(default, deserialize_with = "crate::de::string_or_integer")]
+    /// Page size (`pageSize` in the swaps responses)
+    #[serde(
+        default,
+        alias = "pageSize",
+        deserialize_with = "crate::de::string_or_integer"
+    )]
     pub page_size: Option<i32>,
     /// Results
     pub result: Vec<T>,
@@ -590,6 +618,30 @@ pub struct TopGainersResponse {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_token_categories_wrapped_or_bare() {
+        let item = r#"{"id": "stablecoins", "name": "Stablecoins"}"#;
+        let wrapped: TokenCategoriesResponse =
+            serde_json::from_str(&format!(r#"{{"categories": [{item}]}}"#)).unwrap();
+        assert_eq!(
+            wrapped.into_categories()[0].id.as_deref(),
+            Some("stablecoins")
+        );
+        let bare: TokenCategoriesResponse = serde_json::from_str(&format!("[{item}]")).unwrap();
+        assert_eq!(
+            bare.into_categories()[0].name.as_deref(),
+            Some("Stablecoins")
+        );
+    }
+
+    #[test]
+    fn test_swaps_page_size_camel_case() {
+        let response: TokenResponse<serde_json::Value> =
+            serde_json::from_str(r#"{"cursor": null, "page": 0, "pageSize": 100, "result": []}"#)
+                .unwrap();
+        assert_eq!(response.page_size, Some(100));
+    }
 
     #[test]
     fn test_token_swap_block_number_as_integer() {
