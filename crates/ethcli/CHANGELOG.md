@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.30.22](https://github.com/yldfi/yldfi-rs/compare/ethcli-v0.30.21...ethcli-v0.30.22) (2026-12-10)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * dllma bumped from 0.3.2 to 0.3.3
+    * mrls bumped from 0.3.5 to 0.3.6
+    * dnapi bumped from 0.3.3 to 0.3.4
+    * cowp bumped from 0.2.3 to 0.2.4
+    * zrxswap bumped from 0.2.2 to 0.2.3
+
 ## [0.30.21](https://github.com/yldfi/yldfi-rs/compare/ethcli-v0.30.20...ethcli-v0.30.21) (2026-11-30)
 
 

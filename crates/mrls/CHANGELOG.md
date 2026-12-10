@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.6](https://github.com/yldfi/yldfi-rs/compare/mrls-v0.3.5...mrls-v0.3.6) (2026-12-10)
+
+
+### Bug Fixes
+
+* handle upstream API changes and a WAF false alarm in the weekly checks ([#348](https://github.com/yldfi/yldfi-rs/issues/348)) ([26bd046](https://github.com/yldfi/yldfi-rs/commit/26bd046e51281ed708a695c5f09bbf3ad38342f6))
+
 ## [0.3.5](https://github.com/yldfi/yldfi-rs/compare/mrls-v0.3.4...mrls-v0.3.5) (2026-11-23)
 
 

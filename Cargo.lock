@@ -1554,7 +1554,7 @@ checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
 
 [[package]]
 name = "cowp"
-version = "0.2.3"
+version = "0.2.4"
 dependencies = [
  "reqwest 0.12.28",
  "serde",
@@ -1921,7 +1921,7 @@ dependencies = [
 
 [[package]]
 name = "dllma"
-version = "0.3.2"
+version = "0.3.3"
 dependencies = [
  "reqwest 0.12.28",
  "serde",
@@ -1935,7 +1935,7 @@ dependencies = [
 
 [[package]]
 name = "dnapi"
-version = "0.3.3"
+version = "0.3.4"
 dependencies = [
  "http",
  "reqwest 0.12.28",
@@ -2075,7 +2075,7 @@ dependencies = [
 
 [[package]]
 name = "ethcli"
-version = "0.30.21"
+version = "0.30.22"
 dependencies = [
  "alcmy",
  "alloy",
@@ -3298,7 +3298,7 @@ dependencies = [
 
 [[package]]
 name = "mrls"
-version = "0.3.5"
+version = "0.3.6"
 dependencies = [
  "reqwest 0.12.28",
  "secrecy",
@@ -6371,7 +6371,7 @@ checksum = "b8848ee67ecc8aedbaf3e4122217aff892639231befc6a1b58d29fff4c2cabaa"
 
 [[package]]
 name = "zrxswap"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "reqwest 0.12.28",
  "serde",
