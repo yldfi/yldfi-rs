@@ -852,9 +852,22 @@ mod tests {
             Ok(_) => panic!("{args:?} parsed"),
             Err(e) => e,
         };
-        // Missing subcommand: the list of subcommands is in the message
-        let msg = clap_error_message(&err(&["ethcli", "rpc"]));
-        assert!(msg.starts_with("a subcommand is required"), "{msg}");
+        // Missing subcommand: the list of subcommands is in the message.
+        // clap shows help (DisplayHelpOnMissingArgumentOrSubcommand) only when
+        // no argument was given; a global arg filled from the environment
+        // (ETHERSCAN_API_KEY) counts as given, and clap then reports
+        // MissingSubcommand instead. Both must keep the subcommand list.
+        let e = err(&["ethcli", "rpc"]);
+        let msg = clap_error_message(&e);
+        match e.kind() {
+            clap::error::ErrorKind::DisplayHelpOnMissingArgumentOrSubcommand => {
+                assert!(msg.starts_with("a subcommand is required"), "{msg}")
+            }
+            clap::error::ErrorKind::MissingSubcommand => {
+                assert!(msg.contains("requires a subcommand"), "{msg}")
+            }
+            kind => panic!("unexpected error kind {kind:?}: {msg}"),
+        }
         assert!(msg.contains("balance") && msg.contains("block"), "{msg}");
         // Missing argument: its name is kept
         let msg = clap_error_message(&err(&["ethcli", "rpc", "balance"]));
