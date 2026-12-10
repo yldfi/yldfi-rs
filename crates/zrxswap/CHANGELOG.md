@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.3](https://github.com/yldfi/yldfi-rs/compare/zrxswap-v0.2.2...zrxswap-v0.2.3) (2026-12-10)
+
+
+### Bug Fixes
+
+* handle upstream API changes and a WAF false alarm in the weekly checks ([#348](https://github.com/yldfi/yldfi-rs/issues/348)) ([26bd046](https://github.com/yldfi/yldfi-rs/commit/26bd046e51281ed708a695c5f09bbf3ad38342f6))
+
 ## [0.2.2](https://github.com/yldfi/yldfi-rs/compare/zrxswap-v0.2.1...zrxswap-v0.2.2) (2026-11-16)
 
 

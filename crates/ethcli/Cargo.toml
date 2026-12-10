@@ -1,6 +1,6 @@
 [package]
 name = "ethcli"
-version = "0.30.21"
+version = "0.30.22"
 edition = "2021"
 rust-version = "1.95"
 description = "Comprehensive Ethereum CLI for logs, transactions, accounts, and contracts"
@@ -92,9 +92,9 @@ time = { version = "0.3", features = ["formatting", "parsing", "macros"] }  # Da
 # API clients
 alcmy = { version = "0.4.1", path = "../alcmy" }
 cgko = { version = "0.3.1", path = "../cgko" }
-dllma = { version = "0.3.2", path = "../dllma" }
-mrls = { version = "0.3.5", path = "../mrls" }
-dnapi = { version = "0.3.3", path = "../dnapi" }
+dllma = { version = "0.3.3", path = "../dllma" }
+mrls = { version = "0.3.6", path = "../mrls" }
+dnapi = { version = "0.3.4", path = "../dnapi" }
 crv = { version = "0.2.3", path = "../crv" }
 pythc = { version = "0.2.3", path = "../pythc" }
 tndrly = { version = "0.5.3", path = "../tndrly" }
@@ -102,9 +102,9 @@ yldfi-common = { version = "0.1.7", path = "../yldfi-common" }
 
 # DEX aggregator clients
 openoc = { version = "0.2.1", path = "../openoc" }
-cowp = { version = "0.2.3", path = "../cowp" }
+cowp = { version = "0.2.4", path = "../cowp" }
 kybr = { version = "0.2.2", path = "../kybr" }
-zrxswap = { version = "0.2.2", path = "../zrxswap" }
+zrxswap = { version = "0.2.3", path = "../zrxswap" }
 oinch = { version = "0.3.0", path = "../oinch" }
 lfi = { version = "0.4.0", path = "../lfi" }
 vlra = { version = "0.2.3", path = "../vlra" }
