@@ -1,10 +1,10 @@
 //! Token API client
 
 use super::types::{
-    GetMultiplePricesRequest, PairOhlcvResponse, PairStats, TokenCategory, TokenHoldersResponse,
-    TokenHoldersSummary, TokenMetadata, TokenPair, TokenPairsResponse, TokenPrice, TokenResponse,
-    TokenSearchResponse, TokenSearchResult, TokenSwap, TokenTransfer, TokenTransferResponse,
-    TopGainersResponse, TrendingToken,
+    GetMultiplePricesRequest, PairOhlcvResponse, PairStats, TokenCategoriesResponse, TokenCategory,
+    TokenHoldersResponse, TokenHoldersSummary, TokenMetadata, TokenPair, TokenPairsResponse,
+    TokenPrice, TokenResponse, TokenSearchResponse, TokenSearchResult, TokenSwap, TokenTransfer,
+    TokenTransferResponse, TopGainersResponse, TrendingToken,
 };
 use crate::client::Client;
 use crate::error::Result;
@@ -340,7 +340,8 @@ impl<'a> TokenApi<'a> {
 
     /// Get token categories
     pub async fn get_categories(&self) -> Result<Vec<TokenCategory>> {
-        self.client.get("/tokens/categories").await
+        let response: TokenCategoriesResponse = self.client.get("/tokens/categories").await?;
+        Ok(response.into_categories())
     }
 
     /// Get pair OHLCV data

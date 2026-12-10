@@ -372,7 +372,8 @@ pub struct NftTrait {
 /// One value of a trait type in `/nft/{address}/traits`
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NftTraitValue {
-    /// Trait value
+    /// Trait value (`value` in the spec since December 2026)
+    #[serde(alias = "value")]
     pub trait_value: Option<serde_json::Value>,
     /// Number of NFTs with this value
     #[serde(default, deserialize_with = "crate::de::string_or_integer")]
@@ -586,6 +587,18 @@ pub struct TraitResyncStatus {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn test_trait_value_reads_value_or_trait_value() {
+        let new: NftTraitValue = serde_json::from_str(
+            r#"{"value": "Lavendar", "count": 18593, "percentage": 85.8, "rarity_label": "Top 4% trait"}"#,
+        )
+        .unwrap();
+        assert_eq!(new.trait_value, Some(serde_json::json!("Lavendar")));
+        let old: NftTraitValue =
+            serde_json::from_str(r#"{"trait_value": "Blue", "count": 1}"#).unwrap();
+        assert_eq!(old.trait_value, Some(serde_json::json!("Blue")));
+    }
 
     #[test]
     fn collection_traits_groups_values_by_type() {

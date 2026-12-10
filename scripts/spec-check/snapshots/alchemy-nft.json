@@ -432,7 +432,8 @@
    "deprecated": false,
    "params": [
     "path:apiKey*",
-    "query:contractAddress*"
+    "query:contractAddress*",
+    "query:contractType"
    ],
    "request": [],
    "response": [

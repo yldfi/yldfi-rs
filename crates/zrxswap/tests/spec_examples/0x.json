@@ -65,7 +65,8 @@
       "from": "1",
       "to": "1",
       "source": "1",
-      "proportionBps": "1"
+      "proportionBps": "1",
+      "poolFeePpm": 1
      }
     ],
     "tokens": [
@@ -168,7 +169,8 @@
       "from": "1",
       "to": "1",
       "source": "1",
-      "proportionBps": "1"
+      "proportionBps": "1",
+      "poolFeePpm": 1
      }
     ],
     "tokens": [
@@ -326,7 +328,8 @@
       "from": "1",
       "to": "1",
       "source": "1",
-      "proportionBps": "1"
+      "proportionBps": "1",
+      "poolFeePpm": 1
      }
     ],
     "tokens": [
@@ -405,7 +408,8 @@
       "from": "1",
       "to": "1",
       "source": "1",
-      "proportionBps": "1"
+      "proportionBps": "1",
+      "poolFeePpm": 1
      }
     ],
     "tokens": [
@@ -501,7 +505,8 @@
       "from": "1",
       "to": "1",
       "source": "1",
-      "proportionBps": "1"
+      "proportionBps": "1",
+      "poolFeePpm": 1
      }
     ],
     "tokens": [
@@ -580,7 +585,8 @@
       "from": "1",
       "to": "1",
       "source": "1",
-      "proportionBps": "1"
+      "proportionBps": "1",
+      "poolFeePpm": 1
      }
     ],
     "tokens": [

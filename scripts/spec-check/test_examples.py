@@ -60,6 +60,12 @@ class SampleTest(unittest.TestCase):
         schema = {"type": "array", "items": {"type": "array", "items": {"type": "number"}}}
         self.assertEqual(sample({}, schema, first, [[1.5, 2.5], [3.5, 4.5]]), [[1, 1]])
 
+    def test_scalar_tuples_without_examples_take_min_items(self):
+        # DefiLlama's /overview/options/{chain} totalDataChart: [timestamp, volume]
+        pair = {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+        schema = {"type": "array", "items": pair}
+        self.assertEqual(sample({}, schema, first), [[1, 1]])
+
     def test_schema_level_examples_give_tuple_shape(self):
         schema = {"type": "array", "items": {
             "type": "array", "items": {"oneOf": [{"type": "number"}, {"type": "object"}]},

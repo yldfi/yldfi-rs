@@ -54,6 +54,21 @@ class ClassifyTest(unittest.TestCase):
         # e.g. Pyth Hermes after the Pyth Core upgrade, polygon-rpc.com.
         self.assertEqual(status("", "Error: HTTP error 401 with body: Unauthorized", keyless=True), "FAIL")
 
+    def test_waf_block_page_warns(self):
+        # OpenOcean/De1 served Cloudflare's block page to the runner (issue #347).
+        err = ('{"error":{"code":"invalid_argument","message":"API error: 403 - <!DOCTYPE html>\\n'
+               '<!--[if lt IE 7]> <html class=\\"no-js ie6 oldie\\" lang=\\"en-US\\"> <![endif]-->'
+               '<title>Attention Required! | Cloudflare</title>"}}')
+        self.assertEqual(status("", err, keyless=True), "WARN")
+
+    def test_html_404_still_fails(self):
+        err = "Error: API error: 404 - <!DOCTYPE html><html><title>404 Not Found</title></html>"
+        self.assertEqual(status("", err), "FAIL")
+
+    def test_json_403_on_keyless_api_still_fails(self):
+        err = 'Error: API error: 403 - {"message":"Missing API key"}'
+        self.assertEqual(status("", err, keyless=True), "FAIL")
+
     def test_auth_error_on_keyed_api_warns(self):
         err = "Error: API error (401): Moralis Free usage is paused"
         self.assertEqual(status("", err, keyless=False), "WARN")

@@ -37,6 +37,7 @@ yldfi_spec_test::spec_tests! {
         "debugOrder",
         "debugSimulation",
         "debugSimulationPost",
+        "getCanonicalBatchSchedule",
         "registerAppData",
         "registerAppDataByHash",
     ],
