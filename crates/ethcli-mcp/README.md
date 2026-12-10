@@ -248,6 +248,7 @@ still need `ETHCLI_MCP_ENABLE_WRITE_TOOLS=1`.
 | `ETHCLI_MCP_ENABLE_WRITE_TOOLS=1` | Opt in to MCP tools that mutate local/remote state |
 | `ETHCLI_MCP_TOOLSETS` | Offer only some tools, e.g. `core,curve` (see above) |
 | `ETHERSCAN_API_KEY` | Higher rate limits (optional) |
+| `BLOCKSCOUT_API_KEY` | Optional: Blockscout's multichain API for verified source in `contract_source`, `contract_abi`, `contract_inspect` and `contract_twins` (keyless per-chain hosts otherwise) |
 | `ALCHEMY_API_KEY` | `alchemy_*` tools |
 | `TENDERLY_ACCESS_KEY` | `tenderly_*` tools |
 | `ONEINCH_API_KEY` | `oneinch_*` tools |
@@ -318,6 +319,14 @@ heuristic; returns install steps and ethcli's facts when evmdec is missing) and
 `skills/bytecode-to-source/SKILL.md` for the rebuild procedure.
 
 For endpoint diagnostics, `endpoints_health` returns JSON and defaults to `probes: 1` so MCP calls stay bounded. Increase `probes` when you need a deeper endpoint check.
+
+## Data Sources
+
+Verified source and ABIs come from Etherscan, then Sourcify, then Blockscout;
+each result says which one answered. Blockscout data is Powered by
+[Blockscout](https://www.blockscout.com). When an agent shows that data to
+someone, Blockscout's [API terms](https://dev.blockscout.com/terms-and-conditions)
+ask that the source be named.
 
 ## Architecture
 

@@ -1577,11 +1577,21 @@ Or via CLI:
 ethcli config set-etherscan-key YOUR_KEY
 ```
 
+## Data Sources
+
+Verified source and ABIs come from Etherscan, then [Sourcify](https://sourcify.dev),
+then Blockscout. Blockscout data is Powered by [Blockscout](https://www.blockscout.com).
+When you publish or share output that came from Blockscout (the `origin` or
+`source` field says so), Blockscout's
+[API terms](https://dev.blockscout.com/terms-and-conditions) ask you to keep
+that attribution.
+
 ## Environment Variables
 
 | Variable | Required For | Description |
 |----------|-------------|-------------|
 | `ETHERSCAN_API_KEY` | Optional | Increases Etherscan rate limit |
+| `BLOCKSCOUT_API_KEY` | Optional | Blockscout API key from [dev.blockscout.com](https://dev.blockscout.com). Verified-source lookups then use Blockscout's multichain API (`api.blockscout.com`) on any chain it serves, and explorer calls on chains whose explorer is a Blockscout-hosted `*.blockscout.com` instance go there too. Without it, the keyless per-chain hosts are used |
 | `ETHCLI_NO_PROXY` | Optional | Set to `1`/`true` to disable HTTP proxy auto-detection |
 | `TENDERLY_ACCESS_KEY` | `ethcli tenderly` | Tenderly API access |
 | `ALCHEMY_API_KEY` | `ethcli alchemy`, aggregation | Alchemy API access |

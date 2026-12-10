@@ -2,8 +2,10 @@
 //!
 //! Used when Etherscan does not have a contract verified, or cannot be used
 //! (no key, plan restriction, rate limit, unsupported chain). Sourcify serves
-//! every chain it verifies on; Blockscout is tried only where its public API
-//! answers scripted requests.
+//! every chain it verifies on. Blockscout is asked through its multichain API
+//! (`api.blockscout.com`) when the user sets `BLOCKSCOUT_API_KEY`, and through
+//! the keyless per-chain hosts listed in [`blockscout_host`] otherwise, or
+//! when the multichain API gives no usable answer.
 
 use alloy::json_abi::JsonAbi;
 use foundry_block_explorers::contract::{Metadata, SourceCodeEntry, SourceCodeMetadata};
@@ -11,6 +13,19 @@ use std::collections::HashMap;
 use std::time::Duration;
 
 const SOURCIFY_API: &str = "https://sourcify.dev/server/v2/contract";
+
+/// User-Agent sent to Sourcify and Blockscout, so they can tell ethcli apart
+pub const USER_AGENT: &str = concat!("ethcli/", env!("CARGO_PKG_VERSION"));
+
+/// Blockscout's multichain API (needs a key from dev.blockscout.com)
+pub const BLOCKSCOUT_PRO_API: &str = "https://api.blockscout.com";
+
+/// Longest `Retry-After` waited out before the single retry; a longer one
+/// is reported instead
+const MAX_RETRY_AFTER: Duration = Duration::from_secs(10);
+
+/// Wait before the retry when the answer gives no `Retry-After`
+const DEFAULT_RETRY_WAIT: Duration = Duration::from_millis(1500);
 
 /// Where a contract's verified source or ABI came from
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -122,20 +137,45 @@ enum Fetched {
     Json(serde_json::Value),
     /// HTTP 404: it has no record of the address
     NotFound,
+    /// A 4xx answer other than 404 and 429 (bad request, key refused, plan
+    /// limit): not retried
+    Refused {
+        status: u16,
+        text: String,
+    },
     /// No usable answer (rate limit, timeout, server error): says nothing
     /// about whether the contract is verified
     Unavailable(String),
 }
 
 /// GET a verifier URL, retrying once after a rate-limit (429) or server
-/// error answer
+/// error answer. A 429 with `Retry-After` is waited out when it is at most
+/// [`MAX_RETRY_AFTER`], else reported without a retry.
 async fn fetch_json(http: &reqwest::Client, url: &str) -> Fetched {
+    fetch_json_keyed(http, url, None).await
+}
+
+/// [`fetch_json`] with an optional `apikey` query parameter. The key is
+/// never put in an error message: request errors are reduced to "timed
+/// out" / "request failed" because reqwest's own text includes the URL.
+async fn fetch_json_keyed(http: &reqwest::Client, url: &str, key: Option<&str>) -> Fetched {
     let mut last = String::new();
+    let mut wait = None;
     for attempt in 0..2 {
         if attempt > 0 {
-            tokio::time::sleep(Duration::from_millis(1500)).await;
+            match wait.take() {
+                Some(w) => tokio::time::sleep(w).await,
+                None => return Fetched::Unavailable(last),
+            }
         }
-        let response = match http.get(url).timeout(Duration::from_secs(20)).send().await {
+        let mut request = http
+            .get(url)
+            .header(reqwest::header::USER_AGENT, USER_AGENT)
+            .timeout(Duration::from_secs(20));
+        if let Some(key) = key {
+            request = request.query(&[("apikey", key)]);
+        }
+        let response = match request.send().await {
             Ok(r) => r,
             Err(e) => {
                 last = if e.is_timeout() {
@@ -143,6 +183,7 @@ async fn fetch_json(http: &reqwest::Client, url: &str) -> Fetched {
                 } else {
                     "request failed".into()
                 };
+                wait = Some(DEFAULT_RETRY_WAIT);
                 continue;
             }
         };
@@ -152,10 +193,27 @@ async fn fetch_json(http: &reqwest::Client, url: &str) -> Fetched {
         }
         if !status.is_success() {
             last = format!("HTTP {status}");
-            if status == reqwest::StatusCode::TOO_MANY_REQUESTS || status.is_server_error() {
+            if status == reqwest::StatusCode::TOO_MANY_REQUESTS {
+                match retry_after(response.headers()) {
+                    Some(w) if w > MAX_RETRY_AFTER => {
+                        return Fetched::Unavailable(format!(
+                            "{last}, retry after {} s",
+                            w.as_secs()
+                        ))
+                    }
+                    Some(w) => wait = Some(w.max(Duration::from_millis(500))),
+                    None => wait = Some(DEFAULT_RETRY_WAIT),
+                }
                 continue;
             }
-            return Fetched::Unavailable(last);
+            if status.is_server_error() {
+                wait = Some(DEFAULT_RETRY_WAIT);
+                continue;
+            }
+            return Fetched::Refused {
+                status: status.as_u16(),
+                text: last,
+            };
         }
         return match response.json().await {
             Ok(v) => Fetched::Json(v),
@@ -163,6 +221,19 @@ async fn fetch_json(http: &reqwest::Client, url: &str) -> Fetched {
         };
     }
     Fetched::Unavailable(last)
+}
+
+/// `Retry-After` in seconds (the HTTP-date form is not used by these APIs
+/// and is ignored)
+fn retry_after(headers: &reqwest::header::HeaderMap) -> Option<Duration> {
+    headers
+        .get(reqwest::header::RETRY_AFTER)?
+        .to_str()
+        .ok()?
+        .trim()
+        .parse::<u64>()
+        .ok()
+        .map(Duration::from_secs)
 }
 
 /// Parse a Sourcify v2 `contract` response
@@ -265,13 +336,14 @@ pub async fn find_verified(http: &reqwest::Client, chain_id: u64, address: &str)
             }
         }
         Fetched::NotFound => {}
-        Fetched::Unavailable(why) => unavailable.push(format!("Sourcify: {why}")),
+        Fetched::Refused { text: why, .. } | Fetched::Unavailable(why) => {
+            unavailable.push(format!("Sourcify: {why}"))
+        }
     }
-    if let Some(host) = blockscout_host(chain_id) {
-        let url = format!("https://{host}/api/v2/smart-contracts/{address}");
-        match fetch_json(http, &url).await {
+    if let Some((host, _, fetched)) = blockscout_fetch(http, chain_id, address).await {
+        match fetched {
             Fetched::Json(v) => {
-                if let Some(found) = parse_blockscout(&v, host) {
+                if let Some(found) = parse_blockscout(&v, &host) {
                     return Fallback::Found(Box::new(found));
                 }
                 // No verification keys at all, or verified with an answer
@@ -287,7 +359,9 @@ pub async fn find_verified(http: &reqwest::Client, chain_id: u64, address: &str)
                 }
             }
             Fetched::NotFound => {}
-            Fetched::Unavailable(why) => unavailable.push(format!("Blockscout: {why}")),
+            Fetched::Refused { text: why, .. } | Fetched::Unavailable(why) => {
+                unavailable.push(format!("Blockscout: {why}"))
+            }
         }
     }
     if unavailable.is_empty() {
@@ -313,7 +387,13 @@ pub enum LayoutLookup {
 /// Fetch a contract's compiler storage layout from Sourcify
 pub async fn storage_layout(http: &reqwest::Client, chain_id: u64, address: &str) -> LayoutLookup {
     let url = format!("{SOURCIFY_API}/{chain_id}/{address}?fields=storageLayout");
-    let response = match http.get(&url).timeout(Duration::from_secs(20)).send().await {
+    let response = match http
+        .get(&url)
+        .header(reqwest::header::USER_AGENT, USER_AGENT)
+        .timeout(Duration::from_secs(20))
+        .send()
+        .await
+    {
         Ok(r) => r,
         Err(e) => return LayoutLookup::Unavailable(format!("request failed: {e}")),
     };
@@ -341,15 +421,130 @@ pub fn sourcify_base() -> String {
         .unwrap_or_else(|| "https://sourcify.dev/server".to_string())
 }
 
-/// Blockscout base URL for a chain (`BLOCKSCOUT_BASE_URL` overrides it, for
-/// tests)
-fn blockscout_base(chain_id: u64) -> Option<String> {
-    if let Ok(url) = std::env::var("BLOCKSCOUT_BASE_URL") {
-        if !url.is_empty() {
-            return Some(url.trim_end_matches('/').to_string());
-        }
+/// One Blockscout endpoint to ask
+struct BlockscoutTarget {
+    /// Base URL, without any key
+    base: String,
+    /// Host shown to the user
+    label: String,
+    /// `apikey` for the multichain API
+    key: Option<String>,
+}
+
+/// The user's Blockscout API key (`BLOCKSCOUT_API_KEY`), from
+/// dev.blockscout.com. ethcli never ships one: the terms forbid embedding
+/// keys in public code.
+pub fn blockscout_api_key() -> Option<String> {
+    std::env::var("BLOCKSCOUT_API_KEY")
+        .ok()
+        .map(|k| k.trim().to_string())
+        .filter(|k| !k.is_empty())
+}
+
+/// Where to ask Blockscout for a chain, in order: the multichain API when a
+/// key is set, then the keyless per-chain host. `BLOCKSCOUT_BASE_URL`
+/// replaces both (tests against a mock server).
+fn blockscout_targets(chain_id: u64) -> Vec<BlockscoutTarget> {
+    let override_base = std::env::var("BLOCKSCOUT_BASE_URL")
+        .ok()
+        .filter(|u| !u.is_empty());
+    targets_for(
+        chain_id,
+        override_base.as_deref(),
+        blockscout_api_key(),
+        BLOCKSCOUT_PRO_API,
+    )
+}
+
+fn targets_for(
+    chain_id: u64,
+    override_base: Option<&str>,
+    key: Option<String>,
+    pro_api: &str,
+) -> Vec<BlockscoutTarget> {
+    if let Some(url) = override_base {
+        let base = url.trim_end_matches('/').to_string();
+        let label = base
+            .split_once("://")
+            .map_or(base.as_str(), |(_, rest)| rest)
+            .to_string();
+        return vec![BlockscoutTarget {
+            base,
+            label,
+            key: None,
+        }];
     }
-    blockscout_host(chain_id).map(|h| format!("https://{h}"))
+    let mut targets = Vec::new();
+    if let Some(key) = key {
+        let pro_api = pro_api.trim_end_matches('/');
+        targets.push(BlockscoutTarget {
+            base: format!("{pro_api}/{chain_id}"),
+            label: pro_api
+                .split_once("://")
+                .map_or(pro_api, |(_, rest)| rest)
+                .to_string(),
+            key: Some(key),
+        });
+    }
+    if let Some(host) = blockscout_host(chain_id) {
+        targets.push(BlockscoutTarget {
+            base: format!("https://{host}"),
+            label: host.into(),
+            key: None,
+        });
+    }
+    targets
+}
+
+/// GET Blockscout's `smart-contracts` record for `address`. Returns the host
+/// label and base URL that answered, or `None` when the chain has no
+/// usable Blockscout.
+///
+/// When the multichain API gives no record (404) or no usable answer and a
+/// keyless host exists for the chain, that host is asked instead. When the
+/// multichain API is the only option, a refusal other than a rejected key
+/// (401/403) is taken to mean it does not serve the chain on this plan.
+async fn blockscout_fetch(
+    http: &reqwest::Client,
+    chain_id: u64,
+    address: &str,
+) -> Option<(String, String, Fetched)> {
+    fetch_from_targets(http, blockscout_targets(chain_id), address).await
+}
+
+async fn fetch_from_targets(
+    http: &reqwest::Client,
+    targets: Vec<BlockscoutTarget>,
+    address: &str,
+) -> Option<(String, String, Fetched)> {
+    let count = targets.len();
+    for (i, target) in targets.into_iter().enumerate() {
+        let url = format!("{}/api/v2/smart-contracts/{address}", target.base);
+        let fetched = fetch_json_keyed(http, &url, target.key.as_deref()).await;
+        let has_next = i + 1 < count;
+        if target.key.is_some() {
+            match fetched {
+                Fetched::Json(_) => {}
+                _ if has_next => {
+                    tracing::debug!("Blockscout multichain API gave no record; trying the public host");
+                    continue;
+                }
+                Fetched::Refused { status, text } if status == 401 || status == 403 => {
+                    return Some((
+                        target.label,
+                        target.base,
+                        Fetched::Unavailable(format!(
+                            "{text}: BLOCKSCOUT_API_KEY was refused (check the key at dev.blockscout.com)"
+                        )),
+                    ))
+                }
+                Fetched::Refused { .. } => return None,
+                _ => {}
+            }
+        }
+        return Some((target.label, target.base, fetched));
+    }
+    None
 }
 
 /// How a verified contract matched its source, from one verifier
@@ -422,6 +617,7 @@ pub async fn sourcify_lookup(
     let url = format!("{}/v2/contract/{chain_id}/{address}", sourcify_base());
     let response = http
         .get(&url)
+        .header(reqwest::header::USER_AGENT, USER_AGENT)
         .timeout(Duration::from_secs(20))
         .send()
         .await
@@ -437,16 +633,17 @@ pub async fn sourcify_lookup(
 }
 
 /// Blockscout's `smart-contracts` record, with the base URL used (`None` on
-/// a chain without a usable Blockscout, or when it did not answer)
+/// a chain without a usable Blockscout, or when it did not answer). The base
+/// URL never carries the API key.
 pub async fn blockscout_lookup(
     http: &reqwest::Client,
     chain_id: u64,
     address: &str,
 ) -> Option<(String, serde_json::Value)> {
-    let base = blockscout_base(chain_id)?;
-    let url = format!("{base}/api/v2/smart-contracts/{address}");
-    let value = get_json(http, &url).await?;
-    Some((base, value))
+    match blockscout_fetch(http, chain_id, address).await? {
+        (_, base, Fetched::Json(value)) => Some((base, value)),
+        _ => None,
+    }
 }
 
 /// Ask Sourcify to verify `address` against contracts whose runtime code is
@@ -462,6 +659,7 @@ pub async fn sourcify_submit_similarity(
     let url = format!("{base}/v2/verify/similarity/{chain_id}/{address}");
     let response = http
         .post(&url)
+        .header(reqwest::header::USER_AGENT, USER_AGENT)
         .json(&serde_json::json!({}))
         .timeout(Duration::from_secs(30))
         .send()
@@ -499,6 +697,159 @@ pub async fn sourcify_submit_similarity(
 mod tests {
     use super::*;
     use serde_json::json;
+    use wiremock::matchers::{header, method, path, query_param};
+    use wiremock::{Mock, MockServer, ResponseTemplate};
+
+    const ADDR: &str = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48";
+
+    fn verified() -> serde_json::Value {
+        json!({"is_verified": true, "is_fully_verified": true, "name": "X", "abi": []})
+    }
+
+    #[test]
+    fn targets_put_the_keyed_api_first_and_keep_the_public_host() {
+        let t = targets_for(1, None, Some("k".into()), "https://api.blockscout.com");
+        assert_eq!(t.len(), 2);
+        assert_eq!(t[0].base, "https://api.blockscout.com/1");
+        assert_eq!(t[0].label, "api.blockscout.com");
+        assert_eq!(t[0].key.as_deref(), Some("k"));
+        assert_eq!(t[1].base, "https://eth.blockscout.com");
+        assert!(t[1].key.is_none());
+        // Any chain with a key; none without one where no public host is known
+        assert_eq!(
+            targets_for(100, None, Some("k".into()), "https://api.blockscout.com").len(),
+            1
+        );
+        assert!(targets_for(100, None, None, "https://api.blockscout.com").is_empty());
+        // The override replaces both and never carries the key
+        let t = targets_for(1, Some("http://127.0.0.1:9/"), Some("k".into()), "x");
+        assert_eq!(t.len(), 1);
+        assert!(t[0].key.is_none());
+        assert_eq!(t[0].label, "127.0.0.1:9");
+    }
+
+    #[test]
+    fn retry_after_seconds() {
+        let mut h = reqwest::header::HeaderMap::new();
+        assert_eq!(retry_after(&h), None);
+        h.insert(reqwest::header::RETRY_AFTER, "3".parse().unwrap());
+        assert_eq!(retry_after(&h), Some(Duration::from_secs(3)));
+        h.insert(
+            reqwest::header::RETRY_AFTER,
+            "Wed, 21 Oct 2015 07:28:00 GMT".parse().unwrap(),
+        );
+        assert_eq!(retry_after(&h), None);
+    }
+
+    fn target(server: &MockServer, key: Option<&str>) -> BlockscoutTarget {
+        BlockscoutTarget {
+            base: server.uri(),
+            label: "mock".into(),
+            key: key.map(str::to_string),
+        }
+    }
+
+    #[tokio::test]
+    async fn keyed_api_sends_key_and_user_agent() {
+        let pro = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path(format!("/api/v2/smart-contracts/{ADDR}")))
+            .and(query_param("apikey", "secret"))
+            .and(header("user-agent", USER_AGENT))
+            .respond_with(ResponseTemplate::new(200).set_body_json(verified()))
+            .expect(1)
+            .mount(&pro)
+            .await;
+        let http = reqwest::Client::new();
+        let got = fetch_from_targets(&http, vec![target(&pro, Some("secret"))], ADDR).await;
+        assert!(matches!(got, Some((_, _, Fetched::Json(_)))));
+    }
+
+    #[tokio::test]
+    async fn keyed_api_failure_falls_back_to_public_host_without_the_key() {
+        let pro = MockServer::start().await;
+        Mock::given(method("GET"))
+            .respond_with(ResponseTemplate::new(402))
+            .mount(&pro)
+            .await;
+        let public = MockServer::start().await;
+        Mock::given(method("GET"))
+            .and(path(format!("/api/v2/smart-contracts/{ADDR}")))
+            .respond_with(ResponseTemplate::new(200).set_body_json(verified()))
+            .mount(&public)
+            .await;
+        let http = reqwest::Client::new();
+        let got = fetch_from_targets(
+            &http,
+            vec![target(&pro, Some("secret")), target(&public, None)],
+            ADDR,
+        )
+        .await;
+        assert!(matches!(got, Some((_, _, Fetched::Json(_)))));
+        let requests = public.received_requests().await.unwrap();
+        assert!(requests.iter().all(|r| !r.url.as_str().contains("secret")));
+    }
+
+    #[tokio::test]
+    async fn rejected_key_is_reported_without_the_key() {
+        let pro = MockServer::start().await;
+        Mock::given(method("GET"))
+            .respond_with(ResponseTemplate::new(401))
+            .mount(&pro)
+            .await;
+        let http = reqwest::Client::new();
+        match fetch_from_targets(&http, vec![target(&pro, Some("secret"))], ADDR).await {
+            Some((_, _, Fetched::Unavailable(why))) => {
+                assert!(why.contains("BLOCKSCOUT_API_KEY"), "{why}");
+                assert!(!why.contains("secret"), "{why}");
+            }
+            _ => panic!("expected unavailable"),
+        }
+        // A plan or chain refusal with no public host: no usable Blockscout
+        let pro = MockServer::start().await;
+        Mock::given(method("GET"))
+            .respond_with(ResponseTemplate::new(400))
+            .mount(&pro)
+            .await;
+        assert!(
+            fetch_from_targets(&http, vec![target(&pro, Some("k"))], ADDR)
+                .await
+                .is_none()
+        );
+    }
+
+    #[tokio::test]
+    async fn long_retry_after_is_reported_not_waited() {
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .respond_with(ResponseTemplate::new(429).insert_header("retry-after", "120"))
+            .expect(1)
+            .mount(&server)
+            .await;
+        let http = reqwest::Client::new();
+        let url = format!("{}/x", server.uri());
+        match fetch_json(&http, &url).await {
+            Fetched::Unavailable(why) => assert!(why.contains("retry after 120 s"), "{why}"),
+            _ => panic!("expected unavailable"),
+        }
+    }
+
+    #[tokio::test]
+    async fn short_retry_after_is_waited_and_retried() {
+        let server = MockServer::start().await;
+        Mock::given(method("GET"))
+            .respond_with(ResponseTemplate::new(429).insert_header("retry-after", "1"))
+            .up_to_n_times(1)
+            .mount(&server)
+            .await;
+        Mock::given(method("GET"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({"ok": true})))
+            .mount(&server)
+            .await;
+        let http = reqwest::Client::new();
+        let url = format!("{}/x", server.uri());
+        assert!(matches!(fetch_json(&http, &url).await, Fetched::Json(_)));
+    }
 
     #[test]
     fn match_types() {
