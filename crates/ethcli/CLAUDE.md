@@ -2220,7 +2220,16 @@ ethcli contract source 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
 # commands) and the explorer eth_call. A Sourcify/Blockscout answer that
 # says verified but cannot be read counts as unavailable, not as
 # not verified.
-# Sourcify/Blockscout are retried once on 429/5xx; `fallback::find_verified`
+# Sourcify/Blockscout send `User-Agent: ethcli/<version>` and are retried
+# once on 429/5xx (a 429 `Retry-After` up to 10 s is waited out, a longer
+# one is reported without a retry). With BLOCKSCOUT_API_KEY, Blockscout is
+# asked at api.blockscout.com/{chain}/api/v2 first, then the keyless host
+# (eth.blockscout.com, explorer.optimism.io); a 401/403 there is reported
+# as a refused key (never with the key), other 4xx with no keyless host
+# means no usable Blockscout for that chain.
+# Blockscout output needs "Powered by Blockscout" when shown to others
+# (API terms section 8); README "Data Sources" says so.
+# `fallback::find_verified`
 # returns Found / NotVerified / Unavailable, and an Etherscan "not verified"
 # with an unavailable fallback is reported as an unconfirmed fetch error
 # (code rpc_error), never not_verified.
@@ -2285,6 +2294,7 @@ ethcli chainlink oracles --chain arbitrum
 | Variable | Required For | Description |
 |----------|-------------|-------------|
 | `ETHERSCAN_API_KEY` | Optional | Increases Etherscan rate limit |
+| `BLOCKSCOUT_API_KEY` | Optional | Blockscout multichain API (`api.blockscout.com`, `apikey` query param) for verified-source/twins lookups on any chain, and for the explorer client on chains alloy-chains maps to a `*.blockscout.com` host; keyless per-chain hosts are the fallback. Never ship a key in the repo |
 | `TENDERLY_ACCESS_KEY` | `ethcli tenderly` | Tenderly API access |
 | `ALCHEMY_API_KEY` | `ethcli alchemy`, `--via alchemy` | Alchemy API access |
 | `ALCHEMY_NOTIFY_TOKEN` | `alchemy notify` (`webhooks`) | Webhooks auth token (dashboard Data -> Webhooks, AUTH TOKEN button); or `ethcli config set-alchemy-notify-token --stdin` |

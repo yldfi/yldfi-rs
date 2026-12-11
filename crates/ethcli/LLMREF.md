@@ -551,6 +551,7 @@ ethcli doctor                       # Diagnose issues
 | Variable | Required For | Description |
 |----------|-------------|-------------|
 | ETHERSCAN_API_KEY | Optional | Higher rate limits |
+| BLOCKSCOUT_API_KEY | Optional | Blockscout multichain API for verified-source fallback (keyless per-chain hosts otherwise) |
 | ETHCLI_NO_PROXY | Optional | Disable HTTP proxy auto-detection |
 | ALCHEMY_API_KEY | alchemy commands | Alchemy API |
 | ALCHEMY_NOTIFY_TOKEN | alchemy notify | Webhooks auth token (`config set-alchemy-notify-token`) |

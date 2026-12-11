@@ -255,9 +255,24 @@ impl Client {
         };
 
         // The key is an Etherscan key: never send it to the third-party
-        // explorers alloy-chains lists for some chains (Blockscout, Routescan, ...)
+        // explorers alloy-chains lists for some chains (Blockscout, Routescan, ...).
+        // Where that explorer is hosted by Blockscout and the user has a
+        // Blockscout key, use Blockscout's multichain API with that key instead
+        // of the deprecated keyless per-chain API. Self-hosted Blockscout
+        // instances (on the chain's own domain) are left as they are.
         let builder = if is_etherscan {
             builder.with_api_key(api_key.as_deref().unwrap_or_default())
+        } else if let (Some(key), true) = (
+            fallback::blockscout_api_key(),
+            alloy_api_is_hosted_blockscout(alloy_chain),
+        ) {
+            builder
+                .with_api_url(format!(
+                    "{}/v2/api?chain_id={chain_id}",
+                    fallback::BLOCKSCOUT_PRO_API
+                ))
+                .map_err(|e| AbiError::EtherscanFetch(format!("Unsupported chain: {}", e)))?
+                .with_api_key(key)
         } else {
             builder
         };
@@ -818,6 +833,23 @@ fn alloy_api_is_etherscan(chain: AlloyChain) -> bool {
         .is_some_and(|url| url.host_str() == Some("api.etherscan.io"))
 }
 
+/// Whether alloy-chains' explorer API for `chain` is one Blockscout hosts
+/// itself (`*.blockscout.com`), so Blockscout's multichain API serves it
+fn alloy_api_is_hosted_blockscout(chain: AlloyChain) -> bool {
+    chain
+        .named()
+        .and_then(|named| named.etherscan_urls())
+        .and_then(|(api, _)| reqwest_explorers::Url::parse(api).ok())
+        .and_then(|url| url.host_str().map(is_hosted_blockscout_host))
+        .unwrap_or(false)
+}
+
+/// `blockscout.com` or a subdomain of it
+fn is_hosted_blockscout_host(host: &str) -> bool {
+    let host = host.to_ascii_lowercase();
+    host == "blockscout.com" || host.ends_with(".blockscout.com")
+}
+
 /// Whether an explorer error is a rate limit worth waiting out. The
 /// library reports one as `RateLimitExceeded`, as an error response, or (when
 /// it expected ABI JSON or a source list and got the limit message) as a
@@ -1047,6 +1079,16 @@ mod tests {
         // Metis routes to Routescan, zkSync Era to its own explorer
         assert!(!alloy_api_is_etherscan(AlloyChain::from_id(1088)));
         assert!(!alloy_api_is_etherscan(AlloyChain::from_id(324)));
+    }
+
+    #[test]
+    fn hosted_blockscout_is_told_apart_from_self_hosted() {
+        assert!(is_hosted_blockscout_host("soneium.blockscout.com"));
+        assert!(is_hosted_blockscout_host("blockscout.com"));
+        assert!(!is_hosted_blockscout_host("blockscout.lisk.com"));
+        assert!(!is_hosted_blockscout_host("blockscout.polkadot.io"));
+        assert!(!is_hosted_blockscout_host("notblockscout.com"));
+        assert!(!alloy_api_is_hosted_blockscout(AlloyChain::from_id(1)));
     }
 
     #[test]
