@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.17](https://github.com/yldfi/yldfi-rs/compare/ethcli-mcp-v0.6.16...ethcli-mcp-v0.6.17) (2026-12-11)
+
+
+### Features
+
+* **ethcli:** optional BLOCKSCOUT_API_KEY for Blockscout's multichain API ([#351](https://github.com/yldfi/yldfi-rs/issues/351)) ([215fe0d](https://github.com/yldfi/yldfi-rs/commit/215fe0db43426806bee655a4c93f2da0e129b4fe))
+
 ## [0.6.16](https://github.com/yldfi/yldfi-rs/compare/ethcli-mcp-v0.6.15...ethcli-mcp-v0.6.16) (2026-11-25)
 
 
