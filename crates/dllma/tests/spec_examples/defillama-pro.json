@@ -3444,14 +3444,24 @@
      "realized_mNAV": 1,
      "realistic_mNAV": 1,
      "max_mNAV": 1,
+     "enterprise_mNAV": 1,
      "totalUsdValue": 1,
      "totalCost": 1,
+     "totalUnrealizedPnl": 1,
+     "totalUnrealizedPnlPct": 1,
+     "change30dUsd": 1,
      "holdings": {
       "key": {
        "amount": 1,
        "avgPrice": 1,
        "usdValue": 1,
        "cost": 1,
+       "unrealizedPnl": 1,
+       "unrealizedPnlPct": 1,
+       "costBasisMethod": "fifo_disclosed",
+       "change30dAmount": 1,
+       "change30dPct": 1,
+       "change30dUsd": 1,
        "transactionCount": 1,
        "firstAnnouncementDate": "1",
        "lastAnnouncementDate": "1",
@@ -3465,10 +3475,13 @@
      "name": "1",
      "ticker": "1",
      "geckoId": "1",
+     "price": 1,
      "companies": 1,
      "totalAmount": 1,
      "totalUsdValue": 1,
-     "circSupplyPerc": 1
+     "circSupplyPerc": 1,
+     "change30dAmount": 1,
+     "change30dUsd": 1
     }
    },
    "institutions": [
@@ -3499,6 +3512,39 @@
       []
      ]
     }
+   },
+   "assetPrices": {
+    "key": 1
+   },
+   "latestTransactions": [
+    {
+     "id": 1,
+     "ticker": "1",
+     "companyName": "1",
+     "institutionId": 1,
+     "asset": "1",
+     "assetName": "1",
+     "assetTicker": "1",
+     "type": "1",
+     "amount": 1,
+     "avgPrice": 1,
+     "usdValue": 1,
+     "priceSource": "1",
+     "startDate": "1",
+     "endDate": "1",
+     "reportDate": "1",
+     "sourceType": "1",
+     "sourceUrl": "1",
+     "sourceNote": "1"
+    }
+   ],
+   "totalValueHistory": [
+    []
+   ],
+   "assetTotalsHistory": {
+    "key": [
+     []
+    ]
    },
    "lastUpdated": "1"
   }
@@ -3542,14 +3588,24 @@
    "realized_mNAV": 1,
    "realistic_mNAV": 1,
    "max_mNAV": 1,
+   "enterprise_mNAV": 1,
    "totalCost": 1,
    "totalUsdValue": 1,
+   "totalUnrealizedPnl": 1,
+   "totalUnrealizedPnlPct": 1,
+   "change30dUsd": 1,
    "assets": {
     "key": {
      "amount": 1,
      "avgPrice": 1,
      "usdValue": 1,
-     "cost": 1
+     "cost": 1,
+     "unrealizedPnl": 1,
+     "unrealizedPnlPct": 1,
+     "costBasisMethod": "fifo_disclosed",
+     "change30dAmount": 1,
+     "change30dPct": 1,
+     "change30dUsd": 1
     }
    },
    "assetsMeta": {
@@ -3574,6 +3630,8 @@
      "amount": "1",
      "avg_price": "1",
      "usd_value": "1",
+     "price_source": "1",
+     "confidence": "1",
      "start_date": "1",
      "end_date": "1",
      "report_date": "1",
