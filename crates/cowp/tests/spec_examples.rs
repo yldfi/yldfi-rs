@@ -9,10 +9,6 @@
 //!
 //! The auction, solver competition and native price calls return untyped
 //! JSON, so their checks only confirm the responses are valid JSON.
-//!
-//! `getOrders` (`POST /api/v1/orders/by_uids`) returns an array, but the
-//! spec's response schema describes a single element, so it is checked
-//! against the element type.
 
 yldfi_spec_test::spec_tests! {
     file: "spec_examples/cowswap.json",
@@ -23,7 +19,7 @@ yldfi_spec_test::spec_tests! {
         "getCurrentBatchAuction" => serde_json::Value,
         "getOrder" => cowp::Order,
         "getOrderStatus" => cowp::CompetitionOrderStatus,
-        "getOrders" => cowp::OrderLookup,
+        "getOrders" => Vec<cowp::OrderLookup>,
         "getOrdersByTxHash" => Vec<cowp::Order>,
         "getSolverCompetitionByAuctionIdV2" => serde_json::Value,
         "getSolverCompetitionByTxHashV2" => serde_json::Value,
