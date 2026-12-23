@@ -600,11 +600,21 @@
   },
   "GET /derivatives": {
    "deprecated": false,
-   "params": [],
+   "params": [
+    "query:coin_ids",
+    "query:contract_type",
+    "query:exchange_ids",
+    "query:order",
+    "query:page",
+    "query:per_page",
+    "query:rwa_ids"
+   ],
    "request": [],
    "response": [
     "[].basis*",
+    "[].coin_id*",
     "[].contract_type*",
+    "[].exchange_id*",
     "[].expired_at*",
     "[].funding_rate*",
     "[].index*",
@@ -614,6 +624,7 @@
     "[].open_interest*",
     "[].price*",
     "[].price_percentage_change_24h*",
+    "[].rwa_id*",
     "[].spread*",
     "[].symbol*",
     "[].volume_24h*"
@@ -687,6 +698,7 @@
     "tickers[].last*",
     "tickers[].last_traded*",
     "tickers[].open_interest_usd*",
+    "tickers[].rwa_id*",
     "tickers[].symbol*",
     "tickers[].target*",
     "tickers[].target_coin_id*",
@@ -2510,6 +2522,7 @@
    "params": [
     "query:asset_type",
     "query:ids",
+    "query:include_non_tokenized",
     "query:issuer",
     "query:names",
     "query:order",
@@ -2635,7 +2648,12 @@
     "nfts[].id*",
     "nfts[].name*",
     "nfts[].symbol*",
-    "nfts[].thumb*"
+    "nfts[].thumb*",
+    "rwas*",
+    "rwas[].asset_type*",
+    "rwas[].id*",
+    "rwas[].name*",
+    "rwas[].symbol*"
    ]
   },
   "GET /search/trending": {

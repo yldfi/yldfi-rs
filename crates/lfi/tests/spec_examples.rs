@@ -38,6 +38,7 @@ yldfi_spec_test::spec_tests! {
         "POST /v1/advanced/possibilities",
         "POST /v1/quote/contractCall",
         "POST /v1/relayer/relay",
+        "getStatusTransfers",
     ],
     skip: [
         (
