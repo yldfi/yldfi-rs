@@ -46,16 +46,17 @@ jobs:
           - target: aarch64-unknown-linux-gnu
             os: ubuntu-24.04-arm
             name: linux-aarch64
-          # Built natively on GitHub's Intel macOS pool, not cross-compiled on
-          # macos-latest (Apple Silicon): that pool has been short of capacity
-          # since 2026-12-22 and cancels jobs after 15 minutes without a
-          # runner. macos-15-intel is the last Intel image (until about
-          # August 2027); move this back to macos-latest before then.
+          # Both Mac binaries are built on GitHub's Intel macOS pool (the
+          # Apple Silicon one cross-compiled), not on macos-latest: GitHub's
+          # Apple Silicon pool has been short of capacity since December 2026
+          # and cancels jobs after 15 minutes without a runner.
+          # macos-15-intel is the last Intel image (until about August 2027);
+          # move both back to macos-latest before then.
           - target: x86_64-apple-darwin
             os: macos-15-intel
             name: macos-x86_64
           - target: aarch64-apple-darwin
-            os: macos-latest
+            os: macos-15-intel
             name: macos-aarch64
           - target: x86_64-pc-windows-msvc
             os: windows-latest
