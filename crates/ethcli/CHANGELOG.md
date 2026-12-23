@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.30.24](https://github.com/yldfi/yldfi-rs/compare/ethcli-v0.30.23...ethcli-v0.30.24) (2026-12-23)
+
+
+### Features
+
+* **ethcli:** include Curve gauge reward APY in yields ([#365](https://github.com/yldfi/yldfi-rs/issues/365)) ([182d173](https://github.com/yldfi/yldfi-rs/commit/182d17324e513da9e9305a4b8574049d1cf34ef3))
+
 ## [0.30.23](https://github.com/yldfi/yldfi-rs/compare/ethcli-v0.30.22...ethcli-v0.30.23) (2026-12-15)
 
 
