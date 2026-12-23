@@ -235,6 +235,36 @@ struct CurvePoolMeta {
     name: Option<String>,
     coins: Vec<(String, String)>, // (address, symbol)
     tvl_usd: Option<f64>,
+    /// Gauge reward APY in percent: unboosted CRV emissions plus external
+    /// reward tokens. `None` when the pool has no gauge data.
+    reward_apy: Option<f64>,
+}
+
+/// Reward APY (percent) of a Curve pool's gauge, from `getPools`.
+///
+/// `gaugeCrvApy` is `[min, max]` for an unboosted and a fully boosted
+/// (2.5x veCRV) depositor; the minimum is used, as it is what any depositor
+/// earns. `gaugeRewards[].apy` are external reward tokens and are added.
+/// Pools without a gauge carry `null` for both fields and give `None`.
+fn curve_reward_apy(pool: &serde_json::Value) -> Option<f64> {
+    let crv = pool
+        .get("gaugeCrvApy")
+        .and_then(|v| v.as_array())
+        .and_then(|a| a.first())
+        .and_then(serde_json::Value::as_f64);
+    let extra: Option<f64> = pool
+        .get("gaugeRewards")
+        .and_then(|v| v.as_array())
+        .map(|rs| {
+            rs.iter()
+                .filter_map(|r| r.get("apy").and_then(serde_json::Value::as_f64))
+                .filter(|a| a.is_finite() && *a >= 0.0)
+                .sum()
+        });
+    match (crv, extra) {
+        (None, None) => None,
+        (c, e) => plausible_apy(Some(c.unwrap_or(0.0) + e.unwrap_or(0.0))),
+    }
 }
 
 fn curve_pool_meta(pools: &[crv::pools::Pool]) -> std::collections::HashMap<String, CurvePoolMeta> {
@@ -264,6 +294,7 @@ fn curve_pool_meta(pools: &[crv::pools::Pool]) -> std::collections::HashMap<Stri
                     name: p.name().map(str::to_string),
                     coins,
                     tvl_usd: p.usd_total(),
+                    reward_apy: curve_reward_apy(&p.0),
                 },
             ))
         })
@@ -271,7 +302,7 @@ fn curve_pool_meta(pools: &[crv::pools::Pool]) -> std::collections::HashMap<Stri
 }
 
 /// Fetch yields from Curve (base APYs from the volumes API, enriched with
-/// pool names/coins/TVL from `getPools`)
+/// pool names/coins/TVL and gauge reward APYs from `getPools`)
 async fn fetch_curve_yields(chain: &str) -> SourceResult<Vec<NormalizedYield>> {
     let measure = LatencyMeasure::start();
 
@@ -309,6 +340,11 @@ async fn fetch_curve_yields(chain: &str) -> SourceResult<Vec<NormalizedYield>> {
                         return None;
                     }
                     let apy = plausible_apy(Some(apy));
+                    let total = match (apy, m.reward_apy) {
+                        (Some(b), Some(r)) => plausible_apy(Some(b + r)),
+                        (b, None) => b,
+                        (None, Some(_)) => None,
+                    };
                     let symbols: Vec<String> = m.coins.iter().map(|(_, s)| s.clone()).collect();
                     let symbol = if symbols.is_empty() {
                         m.name.clone().unwrap_or_else(|| {
@@ -324,8 +360,8 @@ async fn fetch_curve_yields(chain: &str) -> SourceResult<Vec<NormalizedYield>> {
                         project: "curve".to_string(),
                         chain: chain.to_string(),
                         apy_base: apy,
-                        apy_reward: None, // Would need gauge data
-                        apy_total: apy,
+                        apy_reward: m.reward_apy,
+                        apy_total: total,
                         tvl_usd: plausible_tvl(m.tvl_usd),
                         underlying_tokens: m.coins.iter().map(|(a, _)| a.clone()).collect(),
                         stablecoin,
@@ -1161,7 +1197,8 @@ fn match_curve_yields(
                 };
                 d(a).total_cmp(&d(b))
             })?;
-            let curve_apy = best.apy_total?;
+            // Compare like with like: DefiLlama's apyBase is fees only
+            let curve_apy = best.apy_base?;
             let llama_apy = l.apy_base.or(l.apy_total).unwrap_or(0.0);
             let diff = curve_apy - llama_apy;
             let diff_pct = if llama_apy != 0.0 {
@@ -1201,7 +1238,7 @@ pub struct YieldComparison {
     pub symbol: String,
     /// Chain
     pub chain: String,
-    /// APY from Curve API
+    /// Base (trading fee) APY from the Curve API, without gauge rewards
     pub curve_apy: f64,
     /// APY from DefiLlama
     pub llama_apy: f64,
@@ -1246,6 +1283,49 @@ mod tests {
             parse_curve_base_apys(&legacy),
             vec![("0xabc".to_string(), 4.0)]
         );
+    }
+
+    #[test]
+    fn curve_reward_apy_uses_unboosted_crv_plus_extra_rewards() {
+        // Live shapes from getPools (pyUSD/crvUSD, RLUSD/USDC)
+        let boosted = serde_json::json!({
+            "gaugeCrvApy": [0.48, 1.20],
+            "gaugeRewards": [{"symbol": "YB", "apy": 0}, {"symbol": "X", "apy": 1.5}]
+        });
+        assert_eq!(curve_reward_apy(&boosted), Some(0.48 + 1.5));
+        let extra_only = serde_json::json!({
+            "gaugeCrvApy": [0, 0],
+            "gaugeRewards": [{"symbol": "RLUSD", "apy": 4.0}]
+        });
+        assert_eq!(curve_reward_apy(&extra_only), Some(4.0));
+        // No gauge: both null
+        let none = serde_json::json!({"gaugeCrvApy": null, "gaugeRewards": null});
+        assert_eq!(curve_reward_apy(&none), None);
+        // Gauge listed but CRV unknown ([null, null]) and no rewards list
+        let unknown = serde_json::json!({"gaugeCrvApy": [null, null]});
+        assert_eq!(curve_reward_apy(&unknown), None);
+        // Bad reward values are ignored, absurd totals rejected
+        let bad = serde_json::json!({
+            "gaugeCrvApy": [1.0, 2.5],
+            "gaugeRewards": [{"apy": -3.0}, {"apy": "x"}]
+        });
+        assert_eq!(curve_reward_apy(&bad), Some(1.0));
+        let absurd = serde_json::json!({"gaugeCrvApy": [1e71, 1e71], "gaugeRewards": []});
+        assert_eq!(curve_reward_apy(&absurd), None);
+    }
+
+    #[test]
+    fn curve_pool_meta_carries_reward_apy() {
+        let pool = crv::pools::Pool(serde_json::json!({
+            "address": "0xABC",
+            "name": "pool",
+            "coins": [],
+            "usdTotal": 5_000_000.0,
+            "gaugeCrvApy": [0.5, 1.25],
+            "gaugeRewards": []
+        }));
+        let meta = curve_pool_meta(&[pool]);
+        assert_eq!(meta["0xabc"].reward_apy, Some(0.5));
     }
 
     #[test]
