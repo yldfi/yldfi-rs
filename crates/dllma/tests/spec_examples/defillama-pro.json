@@ -1053,6 +1053,287 @@
    }
   ]
  },
+ "GET /api/quantum-readiness/bitcoin/exposed-keys": {
+  "path": "/api/quantum-readiness/bitcoin/exposed-keys",
+  "example": [
+   {
+    "date": 1797292800,
+    "supplyBtc": 20125979,
+    "reusedBtc": 4437692,
+    "p2pkBtc": 1694369,
+    "taprootBtc": 169086,
+    "otherBtc": 2678
+   }
+  ],
+  "sample": [
+   {
+    "date": 1,
+    "supplyBtc": 1,
+    "reusedBtc": 1,
+    "p2pkBtc": 1,
+    "taprootBtc": 1,
+    "otherBtc": 1
+   }
+  ]
+ },
+ "GET /api/quantum-readiness/metadata": {
+  "path": "/api/quantum-readiness/metadata",
+  "example": [
+   {
+    "chain": "bitcoin",
+    "name": "Bitcoin",
+    "transactionSignatures": {
+     "curves": [
+      "secp256k1"
+     ],
+     "schemes": [
+      "ECDSA",
+      "Schnorr"
+     ],
+     "detail": "ECDSA signs legacy (P2PKH/P2SH) and SegWit v0 (P2WPKH/P2WSH) spends; BIP-340 Schnorr signs Taproot (SegWit v1) key-path and tapscript spends since the November 2021 Taproot soft fork.",
+     "sources": [
+      {
+       "url": "https://github.com/bitcoin/bips/blob/master/bip-0340.mediawiki",
+       "title": "BIP-340: Schnorr Signatures for secp256k1"
+      }
+     ]
+    },
+    "keyExposure": {
+     "level": "by_address_type",
+     "addressTypes": [
+      {
+       "name": "Hashed",
+       "level": "after_spend",
+       "optIn": false
+      },
+      {
+       "name": "Taproot",
+       "level": "always",
+       "optIn": false
+      },
+      {
+       "name": "P2PK",
+       "level": "always",
+       "optIn": false
+      }
+     ],
+     "value": "Most addresses are a hash of the key, which shows when the coins are first spent. P2PK and Taproot outputs show the key from the start.",
+     "detail": "P2PKH and P2WPKH addresses are a HASH160 of the public key, which appears onchain only when the output is spent. P2PK outputs, bare multisig (P2MS) and Taproot (P2TR) addresses put the key itself onchain from the moment they receive funds. Changing keys means moving funds to a new address.",
+     "sources": [
+      {
+       "url": "https://github.com/bitcoin/bips/blob/master/bip-0341.mediawiki",
+       "title": "BIP-341: Taproot (output key in scriptPubKey)"
+      }
+     ]
+    },
+    "keyRotation": {
+     "level": "no",
+     "value": "Changing keys means moving funds to a new address."
+    },
+    "plan": {
+     "stage": "proposal",
+     "schemes": [
+      "ML-DSA",
+      "SLH-DSA",
+      "SHRINCS"
+     ],
+     "families": [
+      "lattice",
+      "hash"
+     ],
+     "value": "BIP-360 and BIP-361 drafted, not live",
+     "detail": "Two draft BIPs cover the migration, neither with an activation mechanism. BIP-360 (P2MR) adds an output type with no key-path spend. BIP-361 would phase out legacy signatures, leaving coins that never move locked unless a proof of seed ownership is later allowed; P2PK coins have no known rescue. No post-quantum signature BIP is merged yet; proposals include SHRINCS (a SHA-256 hash-based scheme), an open ML-DSA-65 draft for P2MR, and an SLH-DSA verifier in the draft RegScript P2MR leaf.",
+     "sources": [
+      {
+       "url": "https://github.com/bitcoin/bips/blob/master/bip-0360.mediawiki",
+       "title": "BIP-360: Pay-to-Merkle-Root (P2MR), Draft v0.12.1"
+      }
+     ],
+     "optIn": {
+      "status": "none",
+      "target": null,
+      "targetEnds": null,
+      "since": null,
+      "value": "Draft proposals, no activation date",
+      "detail": "Bitcoin Core contributors, as individuals, intend to draft proposals for a post-quantum signature scheme and at least one new output type by the end of January 2027. Adoption depends on Bitcoin's users; nothing has an activation date.",
+      "steps": [
+       {
+        "when": "Feb 11, 2026",
+        "what": "Pay-to-Merkle-Root output type (BIP-360) merged as a draft",
+        "done": true,
+        "ends": "2026-02-11"
+       },
+       {
+        "when": "Dec 7, 2026",
+        "what": "Output type and SHRINCS signature design published",
+        "done": true,
+        "ends": "2026-12-07"
+       },
+       {
+        "when": "Dec 10, 2026",
+        "what": "SHRINCS signature scheme proposed as a draft BIP",
+        "done": true,
+        "ends": "2026-12-10"
+       },
+       {
+        "when": "Jan 2027",
+        "what": "Draft proposals for a post-quantum signature scheme and output type published",
+        "done": false,
+        "ends": "2027-01-31"
+       }
+      ],
+      "sources": [
+       {
+        "url": "https://delvingbitcoin.org/t/joint-statement-on-post-quantum-signature-prioritization/3166",
+        "title": "Delving Bitcoin: Joint statement on post-quantum signature prioritization (Dec 3, 2026)"
+       }
+      ]
+     }
+    },
+    "usableToday": {
+     "level": "theoretical",
+     "value": "Experimental hash-based script schemes (QSB, Fireblocks PQB) work without a soft fork, but are unaudited research code.",
+     "detail": "No standard output type on mainnet requires a post-quantum signature, and Lamport or Winternitz script checks need OP_CAT (BIP-347), which is not active. Without new opcodes, ColliderScript (2024) required about 2^86 hash queries per spend (roughly 33 hours of Bitcoin's hashpower), while 2026 research implementations (StarkWare's QSB and Fireblocks' PQB) cut spend grinding to roughly $3 in GPU time using non-standard transaction relays; all are unaudited research prototypes not intended for holding real funds.",
+     "sources": [
+      {
+       "url": "https://github.com/fireblocks-labs/pqb",
+       "title": "fireblocks-labs/pqb: Post-quantum Bitcoin transactions under today's consensus rules"
+      }
+     ]
+    },
+    "consensus": {
+     "signatures": null
+    },
+    "parent": null,
+    "bridge": null
+   }
+  ],
+  "sample": [
+   {
+    "chain": "1",
+    "name": "1",
+    "transactionSignatures": {
+     "curves": [
+      "1"
+     ],
+     "schemes": [
+      "1",
+      "1"
+     ],
+     "detail": "1",
+     "sources": [
+      {
+       "url": "1",
+       "title": "1"
+      }
+     ]
+    },
+    "keyExposure": {
+     "level": "always",
+     "addressTypes": [
+      {
+       "name": "1",
+       "level": "always",
+       "optIn": true
+      }
+     ],
+     "value": "1",
+     "detail": "1",
+     "sources": [
+      {
+       "url": "1",
+       "title": "1"
+      }
+     ]
+    },
+    "keyRotation": {
+     "level": "yes",
+     "value": "1"
+    },
+    "plan": {
+     "stage": "none",
+     "schemes": [
+      "1",
+      "1",
+      "1"
+     ],
+     "families": [
+      "lattice",
+      "lattice"
+     ],
+     "value": "1",
+     "detail": "1",
+     "sources": [
+      {
+       "url": "1",
+       "title": "1"
+      }
+     ],
+     "optIn": {
+      "status": "live",
+      "target": "1",
+      "targetEnds": "1",
+      "since": "1",
+      "value": "1",
+      "detail": "1",
+      "sources": [
+       {
+        "url": "1",
+        "title": "1"
+       }
+      ],
+      "steps": [
+       {
+        "when": "1",
+        "what": "1",
+        "done": true,
+        "ends": "1"
+       }
+      ]
+     }
+    },
+    "usableToday": {
+     "level": "native",
+     "value": "1",
+     "detail": "1",
+     "sources": [
+      {
+       "url": "1",
+       "title": "1"
+      }
+     ]
+    },
+    "consensus": {
+     "signatures": {
+      "curves": [
+       "1"
+      ],
+      "schemes": [
+       "1"
+      ],
+      "detail": "1",
+      "sources": [
+       {
+        "url": "1",
+        "title": "1"
+       }
+      ]
+     }
+    },
+    "parent": "1",
+    "bridge": {
+     "value": "1",
+     "detail": "1",
+     "sources": [
+      {
+       "url": "1",
+       "title": "1"
+      }
+     ]
+    }
+   }
+  ]
+ },
  "GET /api/raises": {
   "path": "/api/raises",
   "sample": {
@@ -5765,6 +6046,927 @@
     "volume": 1
    }
   ]
+ },
+ "GET /exchanges/v1/exchange/{slug}/markets": {
+  "path": "/exchanges/v1/exchange/{slug}/markets",
+  "sample": {
+   "capabilities": {
+    "key": {
+     "depth": true,
+     "funding": true,
+     "oi": true
+    }
+   },
+   "delisted": [
+    {
+     "base": "1",
+     "history": "1",
+     "listed_ts": 1,
+     "market_id": "1",
+     "pair_id": "1",
+     "quote": "1",
+     "segment": "spot",
+     "symbol": "1"
+    }
+   ],
+   "depth_bands": [
+    1
+   ],
+   "freshness": {
+    "depth": "1",
+    "funding": "1",
+    "oi": "1",
+    "volume": "1"
+   },
+   "last_updated": "1",
+   "liquidity": {
+    "key": {
+     "mode": "own",
+     "coverage": "full",
+     "source": {
+      "name": "1",
+      "profile_url": "1",
+      "slug": "1"
+     }
+    }
+   },
+   "nvol": {
+    "key": {
+     "active_liquidity_cap": 1,
+     "active_liquidity_measured": 1,
+     "discount_ratio": 1,
+     "flag": "1",
+     "normalized": 1,
+     "reported": 1,
+     "unverified_ratio": 1
+    }
+   },
+   "segments": {
+    "key": {
+     "coins": 1,
+     "freshness": {
+      "depth": "1",
+      "funding": "1",
+      "oi": "1",
+      "volume": "1"
+     },
+     "markets": 1,
+     "oi_prev_usd": 1,
+     "oi_usd": 1,
+     "pairs": [
+      {
+       "amount_precision": 1,
+       "base": "1",
+       "base_coingecko_id": "1",
+       "best_ask": 1,
+       "best_bid": 1,
+       "contract_size": 1,
+       "contract_type": "1",
+       "depth_ask_max_dist": 1,
+       "depth_ask_usd": [
+        1
+       ],
+       "depth_bid_max_dist": 1,
+       "depth_bid_usd": [
+        1
+       ],
+       "execution": {
+        "cost_to_trade_bps": 1,
+        "effective_spread_bps": 1,
+        "hours_covered": 1,
+        "inside_measured_usd": 1,
+        "inside_spread_pct": 1,
+        "n_trades": 1,
+        "notional_usd": 1,
+        "quoted_spread_bps": 1,
+        "taker_fee_bps": 1
+       },
+       "expiry_ts": 1,
+       "freshness": {
+        "depth": "1",
+        "funding": "1",
+        "oi": "1",
+        "volume": "1"
+       },
+       "funding_period_h": 1,
+       "funding_rate_8h": 1,
+       "history": "1",
+       "index_price": 1,
+       "listed_ts": 1,
+       "maker_fee": 1,
+       "mark_price": 1,
+       "market_id": "1",
+       "market_type": "1",
+       "max_leverage": 1,
+       "min_order_cost": 1,
+       "next_funding_ts": 1,
+       "nvol": {
+        "active_liquidity_cap": 1,
+        "active_liquidity_measured": 1,
+        "band": 1,
+        "cap": "depth",
+        "category": "fully_supported",
+        "coverage": 1,
+        "daily_vol": 1,
+        "flag": "1",
+        "normalized": 1,
+        "reported": 1,
+        "status": "covered"
+       },
+       "oi": 1,
+       "oi_change_24h": 1,
+       "oi_prev_usd": 1,
+       "oi_usd": 1,
+       "pair_id": "1",
+       "pair_url": "1",
+       "price": 1,
+       "price_change_24h": 1,
+       "price_precision": 1,
+       "price_prev_24h": 1,
+       "quote": "1",
+       "quote_coingecko_id": "1",
+       "settle_asset": "1",
+       "symbol": "1",
+       "taker_fee": 1,
+       "volume_24h": 1,
+       "volume_change_24h": 1,
+       "volume_prev_24h": 1
+      }
+     ],
+     "volume_24h": 1,
+     "volume_prev_24h": 1,
+     "doublecount": {
+      "depth": "1",
+      "volume": "1"
+     }
+    }
+   },
+   "slug": "1",
+   "type": "cex",
+   "retired": {
+    "key": "1"
+   }
+  }
+ },
+ "GET /exchanges/v1/exchange/{slug}/summary": {
+  "path": "/exchanges/v1/exchange/{slug}/summary",
+  "sample": {
+   "capabilities": {
+    "key": {
+     "depth": true,
+     "funding": true,
+     "oi": true
+    }
+   },
+   "defillama": {
+    "slug": "1",
+    "type": "cex"
+   },
+   "depth_bands": [
+    1
+   ],
+   "display_name": "1",
+   "execution": {
+    "segments": {
+     "key": {
+      "assets": [
+       "1"
+      ],
+      "cost_to_trade_bps": 1,
+      "effective_spread_bps": 1,
+      "flagged_share": 1,
+      "hours_covered": 1,
+      "inside_measured_usd": 1,
+      "inside_spread_pct": 1,
+      "markets_flagged": 1,
+      "markets_measured": 1,
+      "n_trades": 1,
+      "pair_count": 1,
+      "pairs": {
+       "key": {
+        "asset": "1",
+        "cost_to_trade_bps": 1,
+        "effective_spread_bps": 1,
+        "hours_covered": 1,
+        "inside_spread_pct": 1,
+        "n_trades": 1,
+        "quoted_spread_bps": 1,
+        "symbol": "1",
+        "taker_fee_bps": 1
+       }
+      },
+      "quoted_spread_bps": 1,
+      "taker_fee_bps": 1
+     }
+    },
+    "venue": {
+     "assets": [
+      "1"
+     ],
+     "book_health": {
+      "book_gaps": 1,
+      "book_uptime_pct": 1,
+      "date": "1",
+      "trade_gaps": 1
+     },
+     "cost_to_trade_bps": 1,
+     "effective_spread_bps": 1,
+     "hours_covered": 1,
+     "n_trades": 1,
+     "pair_count": 1,
+     "quoted_spread_bps": 1,
+     "segment": "spot",
+     "taker_fee_bps": 1,
+     "flagged_share": 1,
+     "inside_measured_usd": 1,
+     "inside_spread_pct": 1,
+     "markets_flagged": 1,
+     "markets_measured": 1
+    }
+   },
+   "fees": {
+    "fee_token": {
+     "discount_pct": 1,
+     "symbol": "1"
+    },
+    "coin_perp": {
+     "maker": 1,
+     "taker": 1
+    },
+    "usd_perp": {
+     "maker": 1,
+     "taker": 1
+    },
+    "spot": {
+     "maker": 1,
+     "taker": 1
+    }
+   },
+   "freshness": {
+    "depth": "1",
+    "funding": "1",
+    "oi": "1",
+    "volume": "1"
+   },
+   "history": {
+    "days": [
+     1
+    ],
+    "freshness": {
+     "expected_last_day": 1,
+     "first_day": 1,
+     "last_day": 1,
+     "metrics": {
+      "key": {
+       "last_day": 1,
+       "stale": true
+      }
+     },
+     "stale": true
+    },
+    "key": [
+     "spot_volume"
+    ],
+    "series": [
+     [
+      1
+     ]
+    ]
+   },
+   "last_updated": "1",
+   "links": {
+    "website": {
+     "kind": "referral",
+     "url": "1"
+    }
+   },
+   "liquidity": {
+    "key": {
+     "mode": "own",
+     "coverage": "full",
+     "source": {
+      "name": "1",
+      "slug": "1"
+     }
+    }
+   },
+   "nvol": {
+    "key": {
+     "active_liquidity_cap": 1,
+     "active_liquidity_measured": 1,
+     "discount_ratio": 1,
+     "flag": "1",
+     "normalized": 1,
+     "reported": 1,
+     "unverified_ratio": 1
+    }
+   },
+   "parent_entity": {
+    "name": "1",
+    "scope": {
+     "kind": "global"
+    },
+    "slug": "1"
+   },
+   "rank": {
+    "components": {
+     "A": 1,
+     "E": 1,
+     "L": 1,
+     "R": 1
+    },
+    "exec_delivery": 1,
+    "exec_subs": {
+     "cost": 1,
+     "markout": 1,
+     "slip": 1
+    },
+    "intra_spread": {
+     "segments": {
+      "key": {
+       "flagged": 1,
+       "measured": 1,
+       "share": 1
+      }
+     },
+     "share": 1
+    },
+    "previous": {
+     "rank": 1,
+     "score": 1,
+     "tier": "S"
+    },
+    "rank": 1,
+    "reserve_hack_discount": 1,
+    "reserve_subs": {
+     "consistency": 1,
+     "magnitude": 1
+    },
+    "score": 1,
+    "segments": {
+     "key": 1
+    },
+    "tier": "S"
+   },
+   "related_entities": [
+    {
+     "name": "1",
+     "scope": {
+      "kind": "global",
+      "regions": [
+       "1"
+      ]
+     },
+     "slug": "1"
+    }
+   ],
+   "reserves": {
+    "auditor": "1",
+    "clean_usd": 1,
+    "inflows_1m_usd": 1,
+    "inflows_24h_usd": 1,
+    "inflows_7d_usd": 1,
+    "own_token_ratio": 1,
+    "own_token_usd": 1,
+    "source_url": "1",
+    "total_usd": 1,
+    "protocols": [
+     "1"
+    ],
+    "tvl_change_1d": 1,
+    "tvl_change_1m": 1,
+    "tvl_change_7d": 1,
+    "tvl_usd": 1
+   },
+   "scope": {
+    "kind": "global",
+    "regions": [
+     "1"
+    ]
+   },
+   "secondary": true,
+   "segments": {
+    "key": {
+     "coins": 1,
+     "depth_2pct_ask_usd": 1,
+     "depth_2pct_bid_usd": 1,
+     "depth_ladder": {
+      "ask_usd": [
+       1
+      ],
+      "bid_usd": [
+       1
+      ],
+      "coverage": [
+       1
+      ]
+     },
+     "depth_partial": true,
+     "freshness": {
+      "depth": "1",
+      "funding": "1",
+      "oi": "1",
+      "volume": "1"
+     },
+     "markets": 1,
+     "oi_prev_usd": 1,
+     "oi_usd": 1,
+     "volume_24h": 1,
+     "volume_prev_24h": 1,
+     "doublecount": {
+      "depth": "1",
+      "volume": "1"
+     }
+    }
+   },
+   "slug": "1",
+   "totals": {
+    "coins": 1,
+    "coin_perp_volume_24h": 1,
+    "usd_perp_volume_24h": 1,
+    "spot_volume_24h": 1,
+    "total_trading_volume_24h": 1
+   },
+   "tracked": true,
+   "type": "cex"
+  }
+ },
+ "GET /exchanges/v1/exchange/{slug}/{segment}/{pair}": {
+  "path": "/exchanges/v1/exchange/{slug}/{segment}/{pair}",
+  "sample": {
+   "base": "1",
+   "days": [
+    1
+   ],
+   "freshness": {
+    "first_day": 1,
+    "last_day": 1,
+    "metrics": {
+     "key": {
+      "last_day": 1
+     }
+    }
+   },
+   "key": [
+    "volume_usd"
+   ],
+   "last_updated": "1",
+   "market_id": "1",
+   "pair_id": "1",
+   "quote": "1",
+   "segment": "spot",
+   "series": [
+    [
+     1
+    ]
+   ],
+   "slug": "1",
+   "symbol": "1"
+  }
+ },
+ "GET /exchanges/v1/history": {
+  "path": "/exchanges/v1/history",
+  "sample": {
+   "days": [
+    1
+   ],
+   "key": [
+    "cex_spot_volume"
+   ],
+   "last_updated": "1",
+   "series": [
+    [
+     1
+    ]
+   ]
+  }
+ },
+ "GET /exchanges/v1/list": {
+  "path": "/exchanges/v1/list",
+  "sample": {
+   "depth_bands": [
+    1
+   ],
+   "freshness": {
+    "depth": "1",
+    "funding": "1",
+    "oi": "1",
+    "volume": "1"
+   },
+   "last_updated": "1",
+   "totals": {
+    "cex": {
+     "coin_perp_volume_24h": 1,
+     "usd_perp_volume_24h": 1,
+     "reserves_usd": 1,
+     "spot_volume_24h": 1,
+     "total_trading_volume_24h": 1,
+     "tracked": 1,
+     "venues": 1
+    },
+    "dex": {
+     "coin_perp_volume_24h": 1,
+     "usd_perp_volume_24h": 1,
+     "reserves_usd": 1,
+     "spot_volume_24h": 1,
+     "total_trading_volume_24h": 1,
+     "tracked": 1,
+     "venues": 1
+    },
+    "coin_perp_volume_24h": 1,
+    "usd_perp_volume_24h": 1,
+    "reserves_usd": 1,
+    "spot_volume_24h": 1,
+    "total_trading_volume_24h": 1,
+    "tracked": 1,
+    "venues": 1
+   },
+   "venues": [
+    {
+     "capabilities": {
+      "key": {
+       "depth": true,
+       "funding": true,
+       "oi": true
+      }
+     },
+     "defillama": {
+      "slug": "1",
+      "type": "cex"
+     },
+     "display_name": "1",
+     "fees": {
+      "fee_token": {
+       "discount_pct": 1,
+       "symbol": "1"
+      },
+      "coin_perp": {
+       "maker": 1,
+       "taker": 1
+      },
+      "usd_perp": {
+       "maker": 1,
+       "taker": 1
+      },
+      "spot": {
+       "maker": 1,
+       "taker": 1
+      }
+     },
+     "freshness": {
+      "depth": "1",
+      "funding": "1",
+      "oi": "1",
+      "volume": "1"
+     },
+     "links": {
+      "website": {
+       "kind": "referral",
+       "url": "1"
+      }
+     },
+     "liquidity": {
+      "key": {
+       "mode": "own",
+       "coverage": "full",
+       "source": {
+        "name": "1",
+        "slug": "1"
+       }
+      }
+     },
+     "nvol": {
+      "key": {
+       "active_liquidity_cap": 1,
+       "active_liquidity_measured": 1,
+       "discount_ratio": 1,
+       "flag": "1",
+       "normalized": 1,
+       "reported": 1,
+       "unverified_ratio": 1
+      }
+     },
+     "parent_entity": {
+      "name": "1",
+      "scope": {
+       "kind": "global"
+      },
+      "slug": "1"
+     },
+     "rank": {
+      "components": {
+       "A": 1,
+       "E": 1,
+       "L": 1,
+       "R": 1
+      },
+      "previous": {
+       "rank": 1,
+       "score": 1,
+       "tier": "S"
+      },
+      "rank": 1,
+      "reserve_hack_discount": 1,
+      "score": 1,
+      "segments": {
+       "key": 1
+      },
+      "tier": "S"
+     },
+     "related_entities": [
+      {
+       "name": "1",
+       "scope": {
+        "kind": "global",
+        "regions": [
+         "1"
+        ]
+       },
+       "slug": "1"
+      }
+     ],
+     "reserves": {
+      "auditor": "1",
+      "clean_usd": 1,
+      "inflows_1m_usd": 1,
+      "inflows_24h_usd": 1,
+      "inflows_7d_usd": 1,
+      "own_token_ratio": 1,
+      "own_token_usd": 1,
+      "source_url": "1",
+      "total_usd": 1,
+      "protocols": [
+       "1"
+      ],
+      "tvl_change_1d": 1,
+      "tvl_change_1m": 1,
+      "tvl_change_7d": 1,
+      "tvl_usd": 1
+     },
+     "scope": {
+      "kind": "global",
+      "regions": [
+       "1"
+      ]
+     },
+     "secondary": true,
+     "segments": {
+      "key": {
+       "coins": 1,
+       "depth_2pct_ask_usd": 1,
+       "depth_2pct_bid_usd": 1,
+       "depth_ladder": {
+        "ask_usd": [
+         1
+        ],
+        "bid_usd": [
+         1
+        ],
+        "coverage": [
+         1
+        ]
+       },
+       "depth_partial": true,
+       "freshness": {
+        "depth": "1",
+        "funding": "1",
+        "oi": "1",
+        "volume": "1"
+       },
+       "markets": 1,
+       "oi_prev_usd": 1,
+       "oi_usd": 1,
+       "volume_24h": 1,
+       "volume_prev_24h": 1,
+       "doublecount": {
+        "depth": "1",
+        "volume": "1"
+       }
+      }
+     },
+     "slug": "1",
+     "totals": {
+      "coins": 1,
+      "coin_perp_volume_24h": 1,
+      "usd_perp_volume_24h": 1,
+      "spot_volume_24h": 1,
+      "total_trading_volume_24h": 1
+     },
+     "tracked": true,
+     "type": "cex"
+    }
+   ]
+  }
+ },
+ "GET /exchanges/v1/token/{id}/history": {
+  "path": "/exchanges/v1/token/{id}/history",
+  "sample": {
+   "coingecko_id": "1",
+   "days": [
+    1
+   ],
+   "freshness": {
+    "first_day": 1,
+    "last_day": 1,
+    "metrics": {
+     "key": {
+      "last_day": 1
+     }
+    }
+   },
+   "key": [
+    "cex_spot_volume"
+   ],
+   "last_updated": "1",
+   "name": "1",
+   "series": [
+    [
+     1
+    ]
+   ],
+   "symbol": "1"
+  }
+ },
+ "GET /exchanges/v1/token/{id}/markets": {
+  "path": "/exchanges/v1/token/{id}/markets",
+  "sample": {
+   "cex": {
+    "key": [
+     {
+      "amount_precision": 1,
+      "base": "1",
+      "base_coingecko_id": "1",
+      "best_ask": 1,
+      "best_bid": 1,
+      "contract_size": 1,
+      "contract_type": "1",
+      "depth_ask_max_dist": 1,
+      "depth_ask_usd": [
+       1
+      ],
+      "depth_bid_max_dist": 1,
+      "depth_bid_usd": [
+       1
+      ],
+      "execution": {
+       "cost_to_trade_bps": 1,
+       "effective_spread_bps": 1,
+       "hours_covered": 1,
+       "inside_measured_usd": 1,
+       "inside_spread_pct": 1,
+       "n_trades": 1,
+       "notional_usd": 1,
+       "quoted_spread_bps": 1,
+       "taker_fee_bps": 1
+      },
+      "expiry_ts": 1,
+      "freshness": {
+       "depth": "1",
+       "funding": "1",
+       "oi": "1",
+       "volume": "1"
+      },
+      "funding_period_h": 1,
+      "funding_rate_8h": 1,
+      "history": "1",
+      "index_price": 1,
+      "listed_ts": 1,
+      "maker_fee": 1,
+      "mark_price": 1,
+      "market_id": "1",
+      "market_type": "1",
+      "max_leverage": 1,
+      "min_order_cost": 1,
+      "next_funding_ts": 1,
+      "nvol": {
+       "active_liquidity_cap": 1,
+       "active_liquidity_measured": 1,
+       "band": 1,
+       "cap": "depth",
+       "category": "fully_supported",
+       "coverage": 1,
+       "daily_vol": 1,
+       "flag": "1",
+       "normalized": 1,
+       "reported": 1,
+       "status": "covered"
+      },
+      "oi": 1,
+      "oi_change_24h": 1,
+      "oi_prev_usd": 1,
+      "oi_usd": 1,
+      "pair_id": "1",
+      "pair_url": "1",
+      "price": 1,
+      "price_change_24h": 1,
+      "price_precision": 1,
+      "price_prev_24h": 1,
+      "quote": "1",
+      "quote_coingecko_id": "1",
+      "settle_asset": "1",
+      "symbol": "1",
+      "taker_fee": 1,
+      "volume_24h": 1,
+      "volume_change_24h": 1,
+      "volume_prev_24h": 1,
+      "display_name": "1",
+      "slug": "1",
+      "type": "cex"
+     }
+    ]
+   },
+   "coingecko_id": "1",
+   "depth_bands": [
+    1
+   ],
+   "dex": {
+    "key": []
+   },
+   "exchange_count": 1,
+   "last_updated": "1",
+   "market_count": 1,
+   "name": "1",
+   "segments": {
+    "key": {
+     "exchange_count": 1,
+     "funding_rate_8h": 1,
+     "leverage_max": 1,
+     "leverage_min": 1,
+     "market_count": 1,
+     "oi_prev_usd": 1,
+     "oi_usd": 1,
+     "price": 1,
+     "price_change_24h": 1,
+     "volume_24h": 1,
+     "volume_prev_24h": 1
+    }
+   },
+   "symbol": "1",
+   "tags": [
+    "1"
+   ],
+   "total_oi_usd": 1,
+   "total_volume_24h": 1,
+   "totals": {
+    "cex": {
+     "key": {
+      "pair_count": 1,
+      "total_oi_usd": 1,
+      "total_volume_24h": 1
+     }
+    },
+    "dex": {
+     "key": {
+      "pair_count": 1,
+      "total_oi_usd": 1,
+      "total_volume_24h": 1
+     }
+    }
+   }
+  }
+ },
+ "GET /exchanges/v1/tokens": {
+  "path": "/exchanges/v1/tokens",
+  "sample": {
+   "last_updated": "1",
+   "tokens": [
+    {
+     "coingecko_id": "1",
+     "name": "1",
+     "summary": {
+      "total_oi_usd": 1,
+      "total_volume_24h": 1,
+      "totals": {
+       "cex": {
+        "key": {
+         "pair_count": 1,
+         "total_oi_usd": 1,
+         "total_volume_24h": 1
+        }
+       },
+       "dex": {
+        "key": {
+         "pair_count": 1,
+         "total_oi_usd": 1,
+         "total_volume_24h": 1
+        }
+       }
+      }
+     },
+     "symbol": "1",
+     "venues": [
+      {
+       "display_name": "1",
+       "segments": [
+        "1"
+       ],
+       "slug": "1",
+       "type": "cex"
+      }
+     ]
+    }
+   ]
+  }
  },
  "GET /fdv/performance/{period}": {
   "path": "/fdv/performance/{period}",

@@ -134,6 +134,78 @@
     "[].total_volume*"
    ]
   },
+  "GET /coins/megafilter": {
+   "deprecated": false,
+   "params": [
+    "query:asset_platform_id",
+    "query:category",
+    "query:exchange_id",
+    "query:fdv_usd_max",
+    "query:fdv_usd_min",
+    "query:include_rehypothecated",
+    "query:locale",
+    "query:market_cap_fdv_ratio_max",
+    "query:market_cap_fdv_ratio_min",
+    "query:market_cap_usd_max",
+    "query:market_cap_usd_min",
+    "query:order",
+    "query:page",
+    "query:precision",
+    "query:price_change_percentage",
+    "query:price_change_percentage_duration",
+    "query:price_change_percentage_max",
+    "query:price_change_percentage_min",
+    "query:price_usd_max",
+    "query:price_usd_min",
+    "query:sparkline",
+    "query:volume_usd_max",
+    "query:volume_usd_min",
+    "query:vs_currency*"
+   ],
+   "request": [],
+   "response": [
+    "[].ath*",
+    "[].ath_change_percentage*",
+    "[].ath_date*",
+    "[].atl*",
+    "[].atl_change_percentage*",
+    "[].atl_date*",
+    "[].circulating_supply*",
+    "[].current_price*",
+    "[].fully_diluted_valuation*",
+    "[].high_24h*",
+    "[].id*",
+    "[].image*",
+    "[].last_updated*",
+    "[].low_24h*",
+    "[].market_cap*",
+    "[].market_cap_change_24h*",
+    "[].market_cap_change_percentage_24h*",
+    "[].market_cap_fdv_ratio*",
+    "[].market_cap_rank*",
+    "[].market_cap_rank_with_rehypothecated",
+    "[].max_supply*",
+    "[].name*",
+    "[].price_change_24h*",
+    "[].price_change_percentage_14d_in_currency",
+    "[].price_change_percentage_1h_in_currency",
+    "[].price_change_percentage_1y_in_currency",
+    "[].price_change_percentage_200d_in_currency",
+    "[].price_change_percentage_24h*",
+    "[].price_change_percentage_24h_in_currency",
+    "[].price_change_percentage_30d_in_currency",
+    "[].price_change_percentage_7d_in_currency",
+    "[].roi*",
+    "[].roi.currency",
+    "[].roi.percentage",
+    "[].roi.times",
+    "[].sparkline_in_7d",
+    "[].sparkline_in_7d.price",
+    "[].symbol*",
+    "[].total_supply*",
+    "[].total_volume*"
+   ]
+  },
   "GET /coins/top_gainers_losers": {
    "deprecated": false,
    "params": [
@@ -742,11 +814,21 @@
   },
   "GET /derivatives": {
    "deprecated": false,
-   "params": [],
+   "params": [
+    "query:coin_ids",
+    "query:contract_type",
+    "query:exchange_ids",
+    "query:order",
+    "query:page",
+    "query:per_page",
+    "query:rwa_ids"
+   ],
    "request": [],
    "response": [
     "[].basis*",
+    "[].coin_id*",
     "[].contract_type*",
+    "[].exchange_id*",
     "[].expired_at*",
     "[].funding_rate*",
     "[].index*",
@@ -756,6 +838,7 @@
     "[].open_interest*",
     "[].price*",
     "[].price_percentage_change_24h*",
+    "[].rwa_id*",
     "[].spread*",
     "[].symbol*",
     "[].volume_24h*"
@@ -829,6 +912,7 @@
     "tickers[].last*",
     "tickers[].last_traded*",
     "tickers[].open_interest_usd*",
+    "tickers[].rwa_id*",
     "tickers[].symbol*",
     "tickers[].target*",
     "tickers[].target_coin_id*",
@@ -836,6 +920,50 @@
     "trade_volume_24h_btc*",
     "url*",
     "year_established*"
+   ]
+  },
+  "GET /derivatives/liquidation_heatmap": {
+   "deprecated": false,
+   "params": [
+    "query:coin_id*",
+    "query:duration",
+    "query:exchange_id*",
+    "query:model"
+   ],
+   "request": [],
+   "response": [
+    "candles*",
+    "coin_id*",
+    "duration*",
+    "exchange_id*",
+    "interval_ms*",
+    "model*",
+    "price_levels*",
+    "runs*",
+    "updated_at*"
+   ]
+  },
+  "GET /derivatives/liquidation_map": {
+   "deprecated": false,
+   "params": [
+    "query:coin_id*",
+    "query:duration",
+    "query:exchange_id*",
+    "query:model"
+   ],
+   "request": [],
+   "response": [
+    "coin_id*",
+    "current_price*",
+    "duration*",
+    "exchange_id*",
+    "levels*",
+    "levels[].leverage*",
+    "levels[].price*",
+    "levels[].side*",
+    "levels[].value*",
+    "model*",
+    "updated_at*"
    ]
   },
   "GET /derivatives/underlyings": {
@@ -2395,6 +2523,28 @@
     "meta.next_cursor*"
    ]
   },
+  "GET /onchain/networks/{network}/stats_chart": {
+   "deprecated": false,
+   "params": [
+    "path:network*",
+    "query:days",
+    "query:interval"
+   ],
+   "request": [],
+   "response": [
+    "data*",
+    "data.attributes*",
+    "data.attributes.buckets*",
+    "data.attributes.buckets[].active_dexes_count*",
+    "data.attributes.buckets[].timestamp*",
+    "data.attributes.buckets[].tx_count*",
+    "data.attributes.buckets[].unique_traders*",
+    "data.attributes.buckets[].volume_usd*",
+    "data.attributes.last_updated_at*",
+    "data.id*",
+    "data.type*"
+   ]
+  },
   "GET /onchain/networks/{network}/tokens/multi/{addresses}": {
    "deprecated": false,
    "params": [
@@ -3498,6 +3648,30 @@
     "data.type*"
    ]
   },
+  "GET /onchain/wallets/{address}/pnl_chart": {
+   "deprecated": false,
+   "params": [
+    "path:address*",
+    "query:days",
+    "query:interval",
+    "query:networks*"
+   ],
+   "request": [],
+   "response": [
+    "data*",
+    "data.attributes*",
+    "data.attributes.buckets*",
+    "data.attributes.buckets[].cumulative_realized_pnl_usd*",
+    "data.attributes.buckets[].realized_pnl_usd*",
+    "data.attributes.buckets[].timestamp*",
+    "data.attributes.buckets[].trade_count*",
+    "data.attributes.buckets[].volume_usd*",
+    "data.attributes.last_updated_at*",
+    "data.attributes.wallet_address*",
+    "data.id*",
+    "data.type*"
+   ]
+  },
   "GET /ping": {
    "deprecated": false,
    "params": [],
@@ -3640,6 +3814,7 @@
    "params": [
     "query:asset_type",
     "query:ids",
+    "query:include_non_tokenized",
     "query:issuer",
     "query:names",
     "query:order",
@@ -3827,7 +4002,12 @@
     "nfts[].id*",
     "nfts[].name*",
     "nfts[].symbol*",
-    "nfts[].thumb*"
+    "nfts[].thumb*",
+    "rwas*",
+    "rwas[].asset_type*",
+    "rwas[].id*",
+    "rwas[].name*",
+    "rwas[].symbol*"
    ]
   },
   "GET /search/trending": {

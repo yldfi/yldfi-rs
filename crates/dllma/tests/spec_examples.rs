@@ -211,6 +211,16 @@ mod pro {
             "GET /stablecoins/stablecoins" => stablecoins::StablecoinsResponse,
         },
         not_implemented: [
+            "GET /api/quantum-readiness/bitcoin/exposed-keys",
+            "GET /api/quantum-readiness/metadata",
+            "GET /exchanges/v1/exchange/{slug}/markets",
+            "GET /exchanges/v1/exchange/{slug}/summary",
+            "GET /exchanges/v1/exchange/{slug}/{segment}/{pair}",
+            "GET /exchanges/v1/history",
+            "GET /exchanges/v1/list",
+            "GET /exchanges/v1/token/{id}/history",
+            "GET /exchanges/v1/token/{id}/markets",
+            "GET /exchanges/v1/tokens",
         ],
         skip: [
             (

@@ -137,5 +137,11 @@ yldfi_spec_test::spec_tests! {
     },
     // Spec operations this crate does not implement yet. Adding an endpoint
     // means moving it from here into `checks`.
-    not_implemented: [],
+    not_implemented: [
+        "coins-megafilter",
+        "derivatives-liquidation-heatmap",
+        "derivatives-liquidation-map",
+        "dex-stats-chart-network",
+        "wallet-pnl-chart",
+    ],
 }

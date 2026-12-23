@@ -124,9 +124,27 @@
          "logoURI": "1"
         },
         "fromAmount": "1",
-        "fromToken": "1",
+        "fromToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
         "toAmount": "1",
-        "toToken": "1",
+        "toToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
         "bridgedAmount": "1"
        }
       ]
@@ -171,9 +189,27 @@
          "logoURI": "1"
         },
         "fromAmount": "1",
-        "fromToken": "1",
+        "fromToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
         "toAmount": "1",
-        "toToken": "1",
+        "toToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
         "bridgedAmount": "1"
        }
       ]
@@ -978,6 +1014,10 @@
       }
      ]
     }
+   ],
+   "asOf": "1",
+   "failedChainIds": [
+    1
    ]
   }
  },
@@ -2925,9 +2965,27 @@
          "logoURI": "1"
         },
         "fromAmount": "1",
-        "fromToken": "1",
+        "fromToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
         "toAmount": "1",
-        "toToken": "1",
+        "toToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
         "bridgedAmount": "1"
        }
       ]
@@ -2972,9 +3030,27 @@
          "logoURI": "1"
         },
         "fromAmount": "1",
-        "fromToken": "1",
+        "fromToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
         "toAmount": "1",
-        "toToken": "1",
+        "toToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
         "bridgedAmount": "1"
        }
       ]
@@ -3518,9 +3594,27 @@
        "logoURI": "1"
       },
       "fromAmount": "1",
-      "fromToken": "1",
+      "fromToken": {
+       "address": "1",
+       "decimals": 1,
+       "symbol": "1",
+       "chainId": 1,
+       "coinKey": "1",
+       "name": "1",
+       "logoURI": "1",
+       "priceUSD": "1"
+      },
       "toAmount": "1",
-      "toToken": "1",
+      "toToken": {
+       "address": "1",
+       "decimals": 1,
+       "symbol": "1",
+       "chainId": 1,
+       "coinKey": "1",
+       "name": "1",
+       "logoURI": "1",
+       "priceUSD": "1"
+      },
       "bridgedAmount": "1"
      }
     ]
@@ -3565,9 +3659,27 @@
        "logoURI": "1"
       },
       "fromAmount": "1",
-      "fromToken": "1",
+      "fromToken": {
+       "address": "1",
+       "decimals": 1,
+       "symbol": "1",
+       "chainId": 1,
+       "coinKey": "1",
+       "name": "1",
+       "logoURI": "1",
+       "priceUSD": "1"
+      },
       "toAmount": "1",
-      "toToken": "1",
+      "toToken": {
+       "address": "1",
+       "decimals": 1,
+       "symbol": "1",
+       "chainId": 1,
+       "coinKey": "1",
+       "name": "1",
+       "logoURI": "1",
+       "priceUSD": "1"
+      },
       "bridgedAmount": "1"
      }
     ]
@@ -3911,7 +4023,464 @@
     "minimumToAmount": "1",
     "deliveredAmount": "1",
     "shortfall": "REVERTED"
-   }
+   },
+   "batchStatus": [
+    {
+     "index": 1,
+     "userOpHash": "1",
+     "sender": "1",
+     "success": true,
+     "gas": {
+      "gasToken": {
+       "address": "1",
+       "decimals": 1,
+       "symbol": "1",
+       "chainId": 1,
+       "coinKey": "1",
+       "name": "1",
+       "logoURI": "1",
+       "priceUSD": "1"
+      },
+      "gasAmount": "1",
+      "gasAmountUSD": "1",
+      "gasPrice": "1",
+      "gasUsed": "1"
+     },
+     "calls": [
+      {
+       "sending": {
+        "txHash": "1",
+        "txLink": "1",
+        "amount": "1",
+        "token": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
+        "chainId": 1,
+        "gasToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
+        "gasAmount": "1",
+        "gasAmountUSD": "1",
+        "gasPrice": "1",
+        "gasUsed": "1",
+        "timestamp": 1,
+        "value": "1",
+        "includedSteps": [
+         {
+          "tool": "1",
+          "toolDetails": {
+           "key": "1",
+           "name": "1",
+           "logoURI": "1"
+          },
+          "fromAmount": "1",
+          "fromToken": {
+           "address": "1",
+           "decimals": 1,
+           "symbol": "1",
+           "chainId": 1,
+           "coinKey": "1",
+           "name": "1",
+           "logoURI": "1",
+           "priceUSD": "1"
+          },
+          "toAmount": "1",
+          "toToken": {
+           "address": "1",
+           "decimals": 1,
+           "symbol": "1",
+           "chainId": 1,
+           "coinKey": "1",
+           "name": "1",
+           "logoURI": "1",
+           "priceUSD": "1"
+          },
+          "bridgedAmount": "1"
+         }
+        ]
+       },
+       "receiving": {
+        "txHash": "1",
+        "txLink": "1",
+        "amount": "1",
+        "token": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
+        "chainId": 1,
+        "gasToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
+        "gasAmount": "1",
+        "gasAmountUSD": "1",
+        "gasPrice": "1",
+        "gasUsed": "1",
+        "timestamp": 1,
+        "value": "1",
+        "includedSteps": [
+         {
+          "tool": "1",
+          "toolDetails": {
+           "key": "1",
+           "name": "1",
+           "logoURI": "1"
+          },
+          "fromAmount": "1",
+          "fromToken": {
+           "address": "1",
+           "decimals": 1,
+           "symbol": "1",
+           "chainId": 1,
+           "coinKey": "1",
+           "name": "1",
+           "logoURI": "1",
+           "priceUSD": "1"
+          },
+          "toAmount": "1",
+          "toToken": {
+           "address": "1",
+           "decimals": 1,
+           "symbol": "1",
+           "chainId": 1,
+           "coinKey": "1",
+           "name": "1",
+           "logoURI": "1",
+           "priceUSD": "1"
+          },
+          "bridgedAmount": "1"
+         }
+        ]
+       },
+       "feeCosts": [
+        {
+         "name": "1",
+         "description": "1",
+         "percentage": "1",
+         "token": {
+          "address": "1",
+          "decimals": 1,
+          "symbol": "1",
+          "chainId": 1,
+          "coinKey": "1",
+          "name": "1",
+          "logoURI": "1"
+         },
+         "amount": "1",
+         "amountUSD": "1",
+         "included": true
+        }
+       ],
+       "status": "NOT_FOUND",
+       "substatus": "WAIT_SOURCE_CONFIRMATIONS",
+       "substatusMessage": "1",
+       "tool": "1",
+       "transactionId": "1",
+       "fromAddress": "1",
+       "toAddress": "1",
+       "lifiExplorerLink": "1",
+       "metadata": {
+        "integrator": "1"
+       },
+       "quote": {
+        "stepId": "1",
+        "tool": "1",
+        "type": "1",
+        "action": {
+         "fromChainId": 1,
+         "fromAmount": "1",
+         "fromToken": {
+          "address": "1",
+          "decimals": 1,
+          "symbol": "1",
+          "chainId": 1,
+          "coinKey": "1",
+          "name": "1",
+          "logoURI": "1",
+          "priceUSD": "1"
+         },
+         "toChainId": 1,
+         "toToken": {
+          "address": "1",
+          "decimals": 1,
+          "symbol": "1",
+          "chainId": 1,
+          "coinKey": "1",
+          "name": "1",
+          "logoURI": "1",
+          "priceUSD": "1"
+         },
+         "slippage": 1,
+         "fromAddress": "1",
+         "toAddress": "1"
+        },
+        "estimate": {
+         "tool": "1",
+         "fromAmount": "1",
+         "fromAmountUSD": "1",
+         "toAmount": "1",
+         "toAmountMin": "1",
+         "toAmountUSD": "1",
+         "approvalAddress": "1",
+         "skipApproval": true,
+         "feeCosts": [
+          {
+           "name": "1",
+           "description": "1",
+           "percentage": "1",
+           "token": {
+            "address": "1",
+            "decimals": 1,
+            "symbol": "1",
+            "chainId": 1,
+            "coinKey": "1",
+            "name": "1",
+            "logoURI": "1",
+            "priceUSD": "1"
+           },
+           "amount": "1",
+           "amountUSD": "1",
+           "included": true,
+           "feeSplit": {
+            "lifiFee": "1",
+            "integratorFee": "1",
+            "intermediaryFee": "1",
+            "recipients": []
+           }
+          }
+         ],
+         "gasCosts": [
+          {
+           "type": "SUM",
+           "price": "1",
+           "estimate": "1",
+           "limit": "1",
+           "amount": "1",
+           "amountUSD": "1",
+           "token": {
+            "address": "1",
+            "decimals": 1,
+            "symbol": "1",
+            "chainId": 1,
+            "coinKey": "1",
+            "name": "1",
+            "logoURI": "1",
+            "priceUSD": "1"
+           }
+          }
+         ],
+         "executionDuration": 1,
+         "hops": [
+          {
+           "venue": "1",
+           "pool": "1",
+           "path": 1,
+           "fromToken": {
+            "address": "1",
+            "chainId": 1
+           },
+           "toToken": {
+            "address": "1",
+            "chainId": 1
+           },
+           "fromAmount": "1",
+           "toAmount": "1"
+          }
+         ],
+         "data": {
+          "bid": {
+           "user": "1",
+           "router": "1",
+           "initiator": "1",
+           "sendingChainId": 1,
+           "sendingAssetId": "1",
+           "amount": "1",
+           "receivingChainId": 1,
+           "receivingAssetId": "1",
+           "amountReceived": "1",
+           "receivingAddress": "1",
+           "transactionId": "1",
+           "expiry": 1,
+           "callDataHash": "1",
+           "callTo": "1",
+           "encryptedCallData": "1",
+           "sendingChainTxManagerAddress": "1",
+           "receivingChainTxManagerAddress": "1",
+           "bidExpiry": 1
+          },
+          "bidSignature": "1",
+          "gasFeeInReceivingToken": "1",
+          "totalFee": "1",
+          "metaTxRelayerFee": "1",
+          "routerFee": "1"
+         }
+        },
+        "includedSteps": [
+         {
+          "tool": "1",
+          "type": "1",
+          "action": {
+           "fromChainId": 1,
+           "fromAmount": "1",
+           "fromToken": {
+            "address": "1",
+            "decimals": 1,
+            "symbol": "1",
+            "chainId": 1,
+            "coinKey": "1",
+            "name": "1",
+            "logoURI": "1",
+            "priceUSD": "1"
+           },
+           "toChainId": 1,
+           "toToken": {
+            "address": "1",
+            "decimals": 1,
+            "symbol": "1",
+            "chainId": 1,
+            "coinKey": "1",
+            "name": "1",
+            "logoURI": "1",
+            "priceUSD": "1"
+           },
+           "slippage": 1,
+           "fromAddress": "1",
+           "toAddress": "1"
+          },
+          "estimate": {
+           "tool": "1",
+           "fromAmount": "1",
+           "fromAmountUSD": "1",
+           "toAmount": "1",
+           "toAmountMin": "1",
+           "toAmountUSD": "1",
+           "approvalAddress": "1",
+           "skipApproval": true,
+           "feeCosts": [
+            {
+             "name": null,
+             "description": null,
+             "percentage": null,
+             "token": null,
+             "amount": null,
+             "amountUSD": null,
+             "included": null,
+             "feeSplit": null
+            }
+           ],
+           "gasCosts": [
+            {
+             "type": null,
+             "price": null,
+             "estimate": null,
+             "limit": null,
+             "amount": null,
+             "amountUSD": null,
+             "token": null
+            }
+           ],
+           "executionDuration": 1,
+           "hops": [
+            {
+             "venue": null,
+             "pool": null,
+             "path": null,
+             "fromToken": null,
+             "toToken": null,
+             "fromAmount": null,
+             "toAmount": null
+            }
+           ],
+           "data": {
+            "bid": {
+             "user": null,
+             "router": null,
+             "initiator": null,
+             "sendingChainId": null,
+             "sendingAssetId": null,
+             "amount": null,
+             "receivingChainId": null,
+             "receivingAssetId": null,
+             "amountReceived": null,
+             "receivingAddress": null,
+             "transactionId": null,
+             "expiry": null,
+             "callDataHash": null,
+             "callTo": null,
+             "encryptedCallData": null,
+             "sendingChainTxManagerAddress": null,
+             "receivingChainTxManagerAddress": null,
+             "bidExpiry": null
+            },
+            "bidSignature": "1",
+            "gasFeeInReceivingToken": "1",
+            "totalFee": "1",
+            "metaTxRelayerFee": "1",
+            "routerFee": "1"
+           }
+          }
+         }
+        ],
+        "integrator": "1",
+        "gasLimit": "1",
+        "createdAt": "1",
+        "routeSlippage": {
+         "scope": "route",
+         "slippage": "1",
+         "referenceToAmount": "1",
+         "minimumToAmount": "1",
+         "toChainId": 1,
+         "toTokenAddress": "1",
+         "toAddress": "1",
+         "settlement": "atomic",
+         "checkpoints": [
+          {
+           "stepId": "1",
+           "chainId": 1,
+           "tokenAddress": "1",
+           "minimumAmount": "1"
+          }
+         ]
+        }
+       },
+       "routeSlippage": {
+        "outcome": "PENDING",
+        "minimumToAmount": "1",
+        "deliveredAmount": "1",
+        "shortfall": "REVERTED"
+       },
+       "callIndex": 1,
+       "fillUnknownReason": "AMBIGUOUS_FILL"
+      }
+     ]
+    }
+   ]
   }
  },
  "GET /v1/token": {
@@ -4031,9 +4600,27 @@
          "logoURI": "1"
         },
         "fromAmount": "1",
-        "fromToken": "1",
+        "fromToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
         "toAmount": "1",
-        "toToken": "1",
+        "toToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
         "bridgedAmount": "1"
        }
       ]
@@ -4078,9 +4665,27 @@
          "logoURI": "1"
         },
         "fromAmount": "1",
-        "fromToken": "1",
+        "fromToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
         "toAmount": "1",
-        "toToken": "1",
+        "toToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
         "bridgedAmount": "1"
        }
       ]
@@ -6410,6 +7015,662 @@
    "data": {
     "taskId": "1"
    }
+  }
+ },
+ "getStatusTransfers": {
+  "path": "/v1/status/transfers",
+  "example": {
+   "transaction": {
+    "chainId": 8453,
+    "txHash": "0x7211b9f415d7348588b67faa0821b39b6ba1a4017373cca84a4775fab4eccbc6",
+    "txLink": "https://basescan.org/tx/0x7211b9f415d7348588b67faa0821b39b6ba1a4017373cca84a4775fab4eccbc6",
+    "status": "SUCCESS",
+    "from": "0x46565eedb0bb948ae787dd105cce300f736da28e",
+    "timestamp": 1793623833,
+    "gas": {
+     "gasPrice": "15000001",
+     "gasUsed": "1919613",
+     "gasAmount": "28794196919613",
+     "gasAmountUSD": "0.0658"
+    }
+   },
+   "frames": [
+    {
+     "type": "TX",
+     "index": 0,
+     "sender": "0x46565eedb0bb948ae787dd105cce300f736da28e",
+     "success": true,
+     "gas": {
+      "gasPrice": "15000001",
+      "gasUsed": "1919613",
+      "gasAmount": "28794196919613",
+      "gasAmountUSD": "0.0658"
+     }
+    }
+   ],
+   "transfers": [
+    {
+     "callIndex": 0,
+     "callKey": "log:9",
+     "frameIndex": 0,
+     "kind": "BRIDGE",
+     "bridgeOrderId": "6406241",
+     "transactionId": "0x78834b9a0d8fb13cede3c380131877f516b718db0d34ab4d678a8d04f29caf15",
+     "tool": "across",
+     "status": "DONE",
+     "substatus": "COMPLETED",
+     "fromAddress": "0x46565eedb0bb948ae787dd105cce300f736da28e",
+     "sending": {
+      "chainId": 8453,
+      "txHash": "0x7211b9f415d7348588b67faa0821b39b6ba1a4017373cca84a4775fab4eccbc6",
+      "txLink": "https://basescan.org/tx/0x7211b9f415d7348588b67faa0821b39b6ba1a4017373cca84a4775fab4eccbc6",
+      "amount": "995000000",
+      "token": {
+       "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+       "chainId": 8453,
+       "symbol": "USDC",
+       "decimals": 6,
+       "name": "USD Coin",
+       "coinKey": "USDC",
+       "priceUSD": "1",
+       "logoURI": ""
+      },
+      "gasUsed": "0"
+     },
+     "receiving": {
+      "chainId": 42161,
+      "txHash": "0x7e4d1f3dfd2458db758eafd14226df8ae651d28e406a0e9417f250016fe5a719",
+      "txLink": "https://arbiscan.io/tx/0x7e4d1f3dfd2458db758eafd14226df8ae651d28e406a0e9417f250016fe5a719",
+      "amount": "992405123",
+      "token": {
+       "address": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+       "chainId": 42161,
+       "symbol": "USDC",
+       "decimals": 6,
+       "name": "USD Coin",
+       "coinKey": "USDC",
+       "priceUSD": "1",
+       "logoURI": ""
+      }
+     }
+    },
+    {
+     "callIndex": 1,
+     "callKey": "log:49",
+     "frameIndex": 0,
+     "kind": "BRIDGE",
+     "bridgeOrderId": "6406242",
+     "transactionId": "0x20f1c63130718d9c28669d3992728332abcf00fd5a38b0f94a8c19098e36148a",
+     "tool": "across",
+     "status": "DONE",
+     "substatus": "COMPLETED",
+     "fromAddress": "0x46565eedb0bb948ae787dd105cce300f736da28e",
+     "sending": {
+      "chainId": 8453,
+      "txHash": "0x7211b9f415d7348588b67faa0821b39b6ba1a4017373cca84a4775fab4eccbc6",
+      "txLink": "https://basescan.org/tx/0x7211b9f415d7348588b67faa0821b39b6ba1a4017373cca84a4775fab4eccbc6",
+      "amount": "4000000",
+      "token": {
+       "address": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+       "chainId": 8453,
+       "symbol": "USDC",
+       "decimals": 6,
+       "name": "USD Coin",
+       "coinKey": "USDC",
+       "priceUSD": "1",
+       "logoURI": ""
+      },
+      "gasUsed": "0"
+     },
+     "receiving": {
+      "chainId": 42161,
+      "txHash": "0x0e8dc74f5abe086f26da626335cc34026e66c3fb6f20fa5ff18a4c53c902f513",
+      "txLink": "https://arbiscan.io/tx/0x0e8dc74f5abe086f26da626335cc34026e66c3fb6f20fa5ff18a4c53c902f513",
+      "amount": "1739594374977990",
+      "token": {
+       "address": "0x82aF49447D8a07e3bd95BD0d56f35241523fBab1",
+       "chainId": 42161,
+       "symbol": "WETH",
+       "decimals": 18,
+       "name": "Wrapped Ether",
+       "coinKey": "WETH",
+       "priceUSD": "3000",
+       "logoURI": ""
+      }
+     }
+    }
+   ]
+  },
+  "sample": {
+   "transaction": {
+    "chainId": 1,
+    "txHash": "1",
+    "txLink": "1",
+    "status": "SUCCESS",
+    "from": "1",
+    "timestamp": 1,
+    "gas": {
+     "gasPrice": "1",
+     "gasUsed": "1",
+     "gasToken": {
+      "address": "1",
+      "decimals": 1,
+      "symbol": "1",
+      "chainId": 1,
+      "coinKey": "1",
+      "name": "1",
+      "logoURI": "1",
+      "priceUSD": "1"
+     },
+     "gasAmount": "1",
+     "gasAmountUSD": "1"
+    }
+   },
+   "frames": [
+    {
+     "type": "TX",
+     "index": 1,
+     "userOpHash": "1",
+     "sender": "1",
+     "success": true,
+     "gas": {
+      "gasPrice": "1",
+      "gasUsed": "1",
+      "gasToken": {
+       "address": "1",
+       "decimals": 1,
+       "symbol": "1",
+       "chainId": 1,
+       "coinKey": "1",
+       "name": "1",
+       "logoURI": "1",
+       "priceUSD": "1"
+      },
+      "gasAmount": "1",
+      "gasAmountUSD": "1"
+     }
+    }
+   ],
+   "transfers": [
+    {
+     "sending": {
+      "txHash": "1",
+      "txLink": "1",
+      "amount": "1",
+      "token": {
+       "address": "1",
+       "decimals": 1,
+       "symbol": "1",
+       "chainId": 1,
+       "coinKey": "1",
+       "name": "1",
+       "logoURI": "1",
+       "priceUSD": "1"
+      },
+      "chainId": 1,
+      "gasToken": {
+       "address": "1",
+       "decimals": 1,
+       "symbol": "1",
+       "chainId": 1,
+       "coinKey": "1",
+       "name": "1",
+       "logoURI": "1",
+       "priceUSD": "1"
+      },
+      "gasAmount": "1",
+      "gasAmountUSD": "1",
+      "gasPrice": "1",
+      "gasUsed": "1",
+      "timestamp": 1,
+      "value": "1",
+      "includedSteps": [
+       {
+        "tool": "1",
+        "toolDetails": {
+         "key": "1",
+         "name": "1",
+         "logoURI": "1"
+        },
+        "fromAmount": "1",
+        "fromToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
+        "toAmount": "1",
+        "toToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
+        "bridgedAmount": "1"
+       }
+      ]
+     },
+     "receiving": {
+      "txHash": "1",
+      "txLink": "1",
+      "amount": "1",
+      "token": {
+       "address": "1",
+       "decimals": 1,
+       "symbol": "1",
+       "chainId": 1,
+       "coinKey": "1",
+       "name": "1",
+       "logoURI": "1",
+       "priceUSD": "1"
+      },
+      "chainId": 1,
+      "gasToken": {
+       "address": "1",
+       "decimals": 1,
+       "symbol": "1",
+       "chainId": 1,
+       "coinKey": "1",
+       "name": "1",
+       "logoURI": "1",
+       "priceUSD": "1"
+      },
+      "gasAmount": "1",
+      "gasAmountUSD": "1",
+      "gasPrice": "1",
+      "gasUsed": "1",
+      "timestamp": 1,
+      "value": "1",
+      "includedSteps": [
+       {
+        "tool": "1",
+        "toolDetails": {
+         "key": "1",
+         "name": "1",
+         "logoURI": "1"
+        },
+        "fromAmount": "1",
+        "fromToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
+        "toAmount": "1",
+        "toToken": {
+         "address": "1",
+         "decimals": 1,
+         "symbol": "1",
+         "chainId": 1,
+         "coinKey": "1",
+         "name": "1",
+         "logoURI": "1",
+         "priceUSD": "1"
+        },
+        "bridgedAmount": "1"
+       }
+      ]
+     },
+     "feeCosts": [
+      {
+       "name": "1",
+       "description": "1",
+       "percentage": "1",
+       "token": {
+        "address": "1",
+        "decimals": 1,
+        "symbol": "1",
+        "chainId": 1,
+        "coinKey": "1",
+        "name": "1",
+        "logoURI": "1"
+       },
+       "amount": "1",
+       "amountUSD": "1",
+       "included": true
+      }
+     ],
+     "status": "NOT_FOUND",
+     "substatus": "WAIT_SOURCE_CONFIRMATIONS",
+     "substatusMessage": "1",
+     "tool": "1",
+     "transactionId": "1",
+     "fromAddress": "1",
+     "toAddress": "1",
+     "lifiExplorerLink": "1",
+     "metadata": {
+      "integrator": "1"
+     },
+     "quote": {
+      "stepId": "1",
+      "tool": "1",
+      "type": "1",
+      "action": {
+       "fromChainId": 1,
+       "fromAmount": "1",
+       "fromToken": {
+        "address": "1",
+        "decimals": 1,
+        "symbol": "1",
+        "chainId": 1,
+        "coinKey": "1",
+        "name": "1",
+        "logoURI": "1",
+        "priceUSD": "1"
+       },
+       "toChainId": 1,
+       "toToken": {
+        "address": "1",
+        "decimals": 1,
+        "symbol": "1",
+        "chainId": 1,
+        "coinKey": "1",
+        "name": "1",
+        "logoURI": "1",
+        "priceUSD": "1"
+       },
+       "slippage": 1,
+       "fromAddress": "1",
+       "toAddress": "1"
+      },
+      "estimate": {
+       "tool": "1",
+       "fromAmount": "1",
+       "fromAmountUSD": "1",
+       "toAmount": "1",
+       "toAmountMin": "1",
+       "toAmountUSD": "1",
+       "approvalAddress": "1",
+       "skipApproval": true,
+       "feeCosts": [
+        {
+         "name": "1",
+         "description": "1",
+         "percentage": "1",
+         "token": {
+          "address": "1",
+          "decimals": 1,
+          "symbol": "1",
+          "chainId": 1,
+          "coinKey": "1",
+          "name": "1",
+          "logoURI": "1",
+          "priceUSD": "1"
+         },
+         "amount": "1",
+         "amountUSD": "1",
+         "included": true,
+         "feeSplit": {
+          "lifiFee": "1",
+          "integratorFee": "1",
+          "intermediaryFee": "1",
+          "recipients": [
+           {
+            "name": "1",
+            "fee": "1",
+            "type": "1",
+            "walletAddress": "1"
+           }
+          ]
+         }
+        }
+       ],
+       "gasCosts": [
+        {
+         "type": "SUM",
+         "price": "1",
+         "estimate": "1",
+         "limit": "1",
+         "amount": "1",
+         "amountUSD": "1",
+         "token": {
+          "address": "1",
+          "decimals": 1,
+          "symbol": "1",
+          "chainId": 1,
+          "coinKey": "1",
+          "name": "1",
+          "logoURI": "1",
+          "priceUSD": "1"
+         }
+        }
+       ],
+       "executionDuration": 1,
+       "hops": [
+        {
+         "venue": "1",
+         "pool": "1",
+         "path": 1,
+         "fromToken": {
+          "address": "1",
+          "chainId": 1
+         },
+         "toToken": {
+          "address": "1",
+          "chainId": 1
+         },
+         "fromAmount": "1",
+         "toAmount": "1"
+        }
+       ],
+       "data": {
+        "bid": {
+         "user": "1",
+         "router": "1",
+         "initiator": "1",
+         "sendingChainId": 1,
+         "sendingAssetId": "1",
+         "amount": "1",
+         "receivingChainId": 1,
+         "receivingAssetId": "1",
+         "amountReceived": "1",
+         "receivingAddress": "1",
+         "transactionId": "1",
+         "expiry": 1,
+         "callDataHash": "1",
+         "callTo": "1",
+         "encryptedCallData": "1",
+         "sendingChainTxManagerAddress": "1",
+         "receivingChainTxManagerAddress": "1",
+         "bidExpiry": 1
+        },
+        "bidSignature": "1",
+        "gasFeeInReceivingToken": "1",
+        "totalFee": "1",
+        "metaTxRelayerFee": "1",
+        "routerFee": "1"
+       }
+      },
+      "includedSteps": [
+       {
+        "tool": "1",
+        "type": "1",
+        "action": {
+         "fromChainId": 1,
+         "fromAmount": "1",
+         "fromToken": {
+          "address": "1",
+          "decimals": 1,
+          "symbol": "1",
+          "chainId": 1,
+          "coinKey": "1",
+          "name": "1",
+          "logoURI": "1",
+          "priceUSD": "1"
+         },
+         "toChainId": 1,
+         "toToken": {
+          "address": "1",
+          "decimals": 1,
+          "symbol": "1",
+          "chainId": 1,
+          "coinKey": "1",
+          "name": "1",
+          "logoURI": "1",
+          "priceUSD": "1"
+         },
+         "slippage": 1,
+         "fromAddress": "1",
+         "toAddress": "1"
+        },
+        "estimate": {
+         "tool": "1",
+         "fromAmount": "1",
+         "fromAmountUSD": "1",
+         "toAmount": "1",
+         "toAmountMin": "1",
+         "toAmountUSD": "1",
+         "approvalAddress": "1",
+         "skipApproval": true,
+         "feeCosts": [
+          {
+           "name": "1",
+           "description": "1",
+           "percentage": "1",
+           "token": {
+            "address": "1",
+            "decimals": 1,
+            "symbol": "1",
+            "chainId": 1,
+            "coinKey": "1",
+            "name": "1",
+            "logoURI": "1",
+            "priceUSD": "1"
+           },
+           "amount": "1",
+           "amountUSD": "1",
+           "included": true,
+           "feeSplit": {
+            "lifiFee": "1",
+            "integratorFee": "1",
+            "intermediaryFee": "1",
+            "recipients": [
+             {
+              "name": null,
+              "fee": null,
+              "type": null,
+              "walletAddress": null
+             }
+            ]
+           }
+          }
+         ],
+         "gasCosts": [
+          {
+           "type": "SUM",
+           "price": "1",
+           "estimate": "1",
+           "limit": "1",
+           "amount": "1",
+           "amountUSD": "1",
+           "token": {
+            "address": "1",
+            "decimals": 1,
+            "symbol": "1",
+            "chainId": 1,
+            "coinKey": "1",
+            "name": "1",
+            "logoURI": "1",
+            "priceUSD": "1"
+           }
+          }
+         ],
+         "executionDuration": 1,
+         "hops": [
+          {
+           "venue": "1",
+           "pool": "1",
+           "path": 1,
+           "fromToken": {
+            "address": "1",
+            "chainId": 1
+           },
+           "toToken": {
+            "address": "1",
+            "chainId": 1
+           },
+           "fromAmount": "1",
+           "toAmount": "1"
+          }
+         ],
+         "data": {
+          "bid": {
+           "user": "1",
+           "router": "1",
+           "initiator": "1",
+           "sendingChainId": 1,
+           "sendingAssetId": "1",
+           "amount": "1",
+           "receivingChainId": 1,
+           "receivingAssetId": "1",
+           "amountReceived": "1",
+           "receivingAddress": "1",
+           "transactionId": "1",
+           "expiry": 1,
+           "callDataHash": "1",
+           "callTo": "1",
+           "encryptedCallData": "1",
+           "sendingChainTxManagerAddress": "1",
+           "receivingChainTxManagerAddress": "1",
+           "bidExpiry": 1
+          },
+          "bidSignature": "1",
+          "gasFeeInReceivingToken": "1",
+          "totalFee": "1",
+          "metaTxRelayerFee": "1",
+          "routerFee": "1"
+         }
+        }
+       }
+      ],
+      "integrator": "1",
+      "gasLimit": "1",
+      "createdAt": "1",
+      "routeSlippage": {
+       "scope": "route",
+       "slippage": "1",
+       "referenceToAmount": "1",
+       "minimumToAmount": "1",
+       "toChainId": 1,
+       "toTokenAddress": "1",
+       "toAddress": "1",
+       "settlement": "atomic",
+       "checkpoints": [
+        {
+         "stepId": "1",
+         "chainId": 1,
+         "tokenAddress": "1",
+         "minimumAmount": "1"
+        }
+       ]
+      }
+     },
+     "routeSlippage": {
+      "outcome": "PENDING",
+      "minimumToAmount": "1",
+      "deliveredAmount": "1",
+      "shortfall": "REVERTED"
+     },
+     "callIndex": 1,
+     "callKey": "1",
+     "frameIndex": 1,
+     "kind": "BRIDGE",
+     "bridgeOrderId": "1",
+     "fillUnknownReason": "UNSUPPORTED_LEG"
+    }
+   ]
   }
  }
 }
