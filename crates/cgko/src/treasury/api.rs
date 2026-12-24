@@ -7,6 +7,9 @@ use crate::client::Client;
 use crate::error::Result;
 
 /// Treasury API (Public companies and governments holding crypto)
+///
+/// Holdings, holding charts and transaction history need the Analyst plan
+/// or above from January 20, 2027.
 pub struct TreasuryApi<'a> {
     client: &'a Client,
 }

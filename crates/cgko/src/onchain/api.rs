@@ -13,6 +13,9 @@ use crate::error::Result;
 use crate::query::Query;
 
 /// Onchain (`GeckoTerminal`) API
+///
+/// From January 20, 2027, pool list endpoints return only page 1 (20 pools)
+/// on the Demo and Basic plans; the methods here fetch page 1.
 pub struct OnchainApi<'a> {
     client: &'a Client,
 }
