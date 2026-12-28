@@ -455,7 +455,7 @@ pub fn mul_decimal(a: &str, b: &str) -> Option<String> {
 /// Percent change from `from` to `to`, e.g. `("100", "101.5")` → `1.5`
 pub(crate) fn pct_change(from: &str, to: &str) -> Option<f64> {
     let (from, to) = (as_f64(from)?, as_f64(to)?);
-    (from != 0.0).then(|| (to - from) / from * 100.0)
+    (from != 0.0).then_some((to - from) / from * 100.0)
 }
 
 #[cfg(test)]

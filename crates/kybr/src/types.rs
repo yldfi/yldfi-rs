@@ -440,7 +440,7 @@ impl RouteSummary {
     pub fn price_impact_percent(&self) -> Option<f64> {
         let amount_in: f64 = self.amount_in_usd.as_deref()?.parse().ok()?;
         let amount_out: f64 = self.amount_out_usd.as_deref()?.parse().ok()?;
-        (amount_in > 0.0).then(|| (amount_in - amount_out) / amount_in * 100.0)
+        (amount_in > 0.0).then_some((amount_in - amount_out) / amount_in * 100.0)
     }
 }
 
