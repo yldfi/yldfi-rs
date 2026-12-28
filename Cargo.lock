@@ -2337,17 +2337,20 @@ dependencies = [
 
 [[package]]
 name = "foundry-block-explorers"
-version = "0.25.0"
+version = "0.26.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ac54e2f989532da2b01e2b81285cd782025bb2331d973590f2ceaa3378391ea2"
+checksum = "36124b906b52a4309ed3ea62548a7622698323e84c6971b83aa2e5a63b24a855"
 dependencies = [
  "alloy-chains",
  "alloy-json-abi",
  "alloy-primitives",
  "reqwest 0.13.3",
+ "rustix",
+ "same-file",
  "semver 1.0.28",
  "serde",
  "serde_json",
+ "tempfile",
  "thiserror 2.0.21",
  "tracing",
 ]
