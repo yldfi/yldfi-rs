@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.30.25](https://github.com/yldfi/yldfi-rs/compare/ethcli-v0.30.24...ethcli-v0.30.25) (2026-12-29)
+
+
+### Dependencies
+
+* The following workspace dependencies were updated
+  * dependencies
+    * kybr bumped from 0.2.2 to 0.2.3
+    * cexm bumped from 0.1.2 to 0.1.3
+
 ## [0.30.24](https://github.com/yldfi/yldfi-rs/compare/ethcli-v0.30.23...ethcli-v0.30.24) (2026-12-23)
 
 
