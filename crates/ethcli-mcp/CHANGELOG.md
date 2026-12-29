@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.18](https://github.com/yldfi/yldfi-rs/compare/ethcli-mcp-v0.6.17...ethcli-mcp-v0.6.18) (2026-12-29)
+
+
+### Bug Fixes
+
+* **lint:** satisfy clippy lints new in Rust 1.101 ([#373](https://github.com/yldfi/yldfi-rs/issues/373)) ([3f12a6b](https://github.com/yldfi/yldfi-rs/commit/3f12a6b1dae027edafaffbc8d26d32387f1b39ee))
+
 ## [0.6.17](https://github.com/yldfi/yldfi-rs/compare/ethcli-mcp-v0.6.16...ethcli-mcp-v0.6.17) (2026-12-15)
 
 

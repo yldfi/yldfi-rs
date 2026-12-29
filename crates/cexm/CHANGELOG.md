@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/yldfi/yldfi-rs/compare/cexm-v0.1.2...cexm-v0.1.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* **lint:** satisfy clippy lints new in Rust 1.101 ([#373](https://github.com/yldfi/yldfi-rs/issues/373)) ([3f12a6b](https://github.com/yldfi/yldfi-rs/commit/3f12a6b1dae027edafaffbc8d26d32387f1b39ee))
+
 ## [0.1.2](https://github.com/yldfi/yldfi-rs/compare/cexm-v0.1.1...cexm-v0.1.2) (2026-11-17)
 
 
