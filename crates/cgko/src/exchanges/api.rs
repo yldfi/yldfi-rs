@@ -38,6 +38,9 @@ impl<'a> ExchangesApi<'a> {
     }
 
     /// Get exchange tickers
+    ///
+    /// Analyst plan or above from January 20, 2027; lower plans get the top
+    /// 100 tickers from the exchange data endpoint.
     pub async fn tickers(&self, id: &str) -> Result<ExchangeTickers> {
         let path = format!("/exchanges/{id}/tickers");
         self.client.get(&path).await

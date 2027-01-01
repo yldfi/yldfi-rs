@@ -67,6 +67,9 @@ impl<'a> CoinsApi<'a> {
     }
 
     /// Get coin tickers
+    ///
+    /// Analyst plan or above from January 20, 2027; lower plans get the top
+    /// 100 tickers from [`Self::get`].
     pub async fn tickers(&self, id: &str) -> Result<CoinTickers> {
         let path = format!("/coins/{id}/tickers");
         self.client.get(&path).await
@@ -89,6 +92,9 @@ impl<'a> CoinsApi<'a> {
     }
 
     /// Get coin market chart by date range
+    ///
+    /// Hourly data (ranges of 1 to 90 days) reaches back 3 months on Demo
+    /// and 1 year on Basic from January 20, 2027; daily data is unchanged.
     pub async fn market_chart_range(
         &self,
         id: &str,
@@ -153,7 +159,7 @@ impl<'a> CoinsApi<'a> {
         self.client.get("/coins/list/new").await
     }
 
-    /// Get OHLC data by date range (Pro API only)
+    /// Get OHLC data by date range (Analyst plan or above from January 20, 2027)
     ///
     /// # Arguments
     /// * `id` - Coin ID
@@ -198,6 +204,8 @@ impl<'a> CoinsApi<'a> {
     }
 
     /// Get market chart by contract address within date range
+    ///
+    /// Same hourly-history limits as [`Self::market_chart_range`].
     pub async fn contract_market_chart_range(
         &self,
         platform_id: &str,

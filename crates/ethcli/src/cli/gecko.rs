@@ -175,7 +175,7 @@ pub enum RwasCommands {
         id: String,
     },
 
-    /// CEX and DEX tickers of the tokens tracking an RWA (Basic plan or above)
+    /// CEX and DEX tickers of the tokens tracking an RWA (Analyst plan or above)
     Tickers {
         /// RWA ID
         id: String,
@@ -348,7 +348,7 @@ pub enum CoinsCommands {
         id: String,
     },
 
-    /// Get coin tickers
+    /// Get coin tickers (Analyst plan or above; the top 100 are in `coins get`)
     Tickers {
         /// Coin ID
         id: String,
@@ -777,11 +777,15 @@ fn paid_plan_required(command: &GeckoCommands) -> Option<&'static str> {
         | GeckoCommands::News { .. }
         | GeckoCommands::Insights { .. }
         | GeckoCommands::Coins {
-            action: CoinsCommands::SupplyBreakdown { .. },
+            action: CoinsCommands::SupplyBreakdown { .. } | CoinsCommands::Tickers { .. },
+            ..
+        }
+        | GeckoCommands::Rwas {
+            action: RwasCommands::Tickers { .. },
             ..
         } => Some("Analyst"),
         GeckoCommands::Rwas {
-            action: RwasCommands::Tickers { .. } | RwasCommands::Chart { .. },
+            action: RwasCommands::Chart { .. },
             ..
         } => Some("Basic"),
         GeckoCommands::Onchain { action, .. } => match action {
@@ -1917,6 +1921,15 @@ mod parse_tests {
         assert_eq!(
             paid_plan_required(&parse(&["rwas", "chart", "x"])),
             Some("Basic")
+        );
+        // Tickers moved to Analyst on January 20, 2027
+        assert_eq!(
+            paid_plan_required(&parse(&["coins", "tickers", "bitcoin"])),
+            Some("Analyst")
+        );
+        assert_eq!(
+            paid_plan_required(&parse(&["rwas", "tickers", "x"])),
+            Some("Analyst")
         );
         assert_eq!(
             paid_plan_required(&parse(&[

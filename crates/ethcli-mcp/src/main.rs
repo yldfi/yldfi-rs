@@ -4540,7 +4540,7 @@ impl EthcliMcpServer {
     }
 
     #[tool(
-        description = "Get coin exchange tickers from CoinGecko",
+        description = "Get coin exchange tickers from CoinGecko (Analyst plan or above; on lower plans the coin data tool includes the top 100)",
         annotations(read_only_hint = true, open_world_hint = true)
     )]
     async fn gecko_coins_tickers(

@@ -11,8 +11,9 @@ use crate::query::Query;
 /// Real-world asset (RWA) API
 ///
 /// The list, markets, RWA data and issuer endpoints are available on every
-/// plan (including the keyless and Demo API); tickers and the historical
-/// chart need the Basic plan or above.
+/// plan (including the keyless and Demo API); the historical chart needs the
+/// Basic plan or above, and tickers the Analyst plan or above (Basic until
+/// January 20, 2027).
 pub struct RwasApi<'a> {
     client: &'a Client,
 }
@@ -56,14 +57,14 @@ impl<'a> RwasApi<'a> {
     }
 
     /// Get CEX and DEX tickers of the tokens tracking an RWA, 100 per page
-    /// (Basic plan and above)
+    /// (Analyst plan and above)
     pub async fn tickers(&self, id: &str) -> Result<RwaTickers> {
         let path = format!("/rwas/{id}/tickers");
         self.client.get(&path).await
     }
 
     /// Get tickers of the tokens tracking an RWA, filtered and sorted
-    /// (Basic plan and above)
+    /// (Analyst plan and above)
     pub async fn tickers_with_options(
         &self,
         id: &str,
